@@ -254,8 +254,17 @@ async function renderIndependentV41(run) {
   const metrics = ['rocAuc', 'averagePrecision', 'brier', 'logLoss'];
   if (!Array.isArray(variants) || variants.length !== 3
       || Object.keys(names).some((key) => !variants.some((variant) => variant.key === key))
-      || !variants.every((variant) => validCurve(variant.curve) && metrics.every((key) => Number.isFinite(variant[key])))
+      || !variants.every((variant) => validCurve(variant.curve)
+        && metrics.slice(0, 3).every((key) => unitValue(variant[key]))
+        && Number.isFinite(variant.logLoss) && variant.logLoss >= 0)
+      || !Number.isSafeInteger(run.shapSampleSize) || run.shapSampleSize <= 0
       || !Array.isArray(run.shap) || run.shap.length === 0) throw new Error('Invalid V4.1 manifest');
+  if (!run.shap.every(({ feature, meanAbs, bins }) => typeof feature === 'string'
+      && Number.isFinite(meanAbs) && meanAbs >= 0 && Array.isArray(bins) && bins.length > 0
+      && bins.every(([a, b, n]) => Number.isFinite(a) && Number.isFinite(b) && b > a && Number.isSafeInteger(n) && n >= 10)
+      && bins.reduce((sum, [, , n]) => sum + n, 0) === run.shapSampleSize)) {
+    throw new Error('Invalid V4.1 SHAP histogram');
+  }
 
   const line = await loadCreditLine();
   const calibration = document.querySelector('[data-result="calibration-v41"]');
@@ -280,7 +289,15 @@ async function renderIndependentV41(run) {
     ));
   }
   method.select.addEventListener('change', selectMethod);
-  calibration.append(method.wrapper, numbers, reliability, disclosure(
+  const best = (key) => variants.reduce((lowest, variant) => variant[key] < lowest[key] ? variant : lowest);
+  const brierBest = best('brier');
+  const lossBest = best('logLoss');
+  const conclusion = brierBest.key === 'raw' && lossBest.key === 'raw'
+    ? translate('No holdout da V4.1, nenhum calibrador reduziu o Brier Score ou o Log Loss em relação às probabilidades originais.',
+      'On the V4.1 holdout, neither calibrator reduced Brier score or log loss relative to the original probabilities.')
+    : translate(`Menor Brier Score: ${names[brierBest.key]}. Menor Log Loss: ${names[lossBest.key]}.`,
+      `Lowest Brier score: ${names[brierBest.key]}. Lowest log loss: ${names[lossBest.key]}.`);
+  calibration.append(method.wrapper, numbers, reliability, node('p', conclusion, { 'data-v41-conclusion': '' }), disclosure(
     translate('Ver métricas dos três métodos', 'View metrics for all three methods'),
     table(translate('Métricas no holdout da V4.1', 'V4.1 holdout metrics'),
       [translate('Método', 'Method'), ...metricNames], variants.map((v) => [names[v.key], ...metrics.map((key) => format(v[key]))])),
@@ -301,10 +318,10 @@ async function renderIndependentV41(run) {
     const bars = item.bins.flatMap(([a, b], i) => [[position(a), density[i]], [position(b), density[i]]]);
     const xTicks = [0, .25, .5, .75, 1].map((p) => [p, number.format(Number((min + p * (max - min)).toFixed(3)))]);
     const chart = plot(
-      translate('V4.1 · Distribuição agregada das contribuições', 'V4.1 · Aggregated contribution distribution'),
-      translate('Valor SHAP na escala de saída', 'SHAP value on the output scale'),
+      translate('V4.1 · Histograma de densidade SHAP', 'V4.1 · SHAP density histogram'),
+      translate('Contribuição SHAP', 'SHAP contribution'),
       translate('Densidade', 'Density'), [{ name: item.feature, points: bars }],
-      { line, xTicks, yMax: Math.max(...density), note: translate('Faixas adjacentes combinadas para conter pelo menos dez contribuições. A área representa proporção; a escala horizontal acompanha a variável.', 'Adjacent bins are combined to contain at least ten contributions. Area represents share; the horizontal scale follows the feature.') },
+      { line, xTicks, yMax: Math.max(...density), note: translate('Fonte: agregados de v4_1_shap_individual.csv. Cada faixa reúne pelo menos dez contribuições. A área representa proporção e o eixo horizontal varia por atributo.', 'Source: aggregates of v4_1_shap_individual.csv. Each bin groups at least ten contributions. Area represents share and the horizontal axis varies by feature.') },
     );
     if (min < 0 && max > 0) {
       const x = plotArea.left + position(0) * (plotArea.right - plotArea.left);

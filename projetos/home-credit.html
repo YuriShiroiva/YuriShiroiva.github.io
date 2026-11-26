@@ -25,8 +25,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20261010a">
   <link rel="stylesheet" href="../css/home-credit.css?v=6">
-  <script src="../js/home-credit-explorers.js?v=4" defer></script>
-  <script src="../js/home-credit.js?v=7" defer></script>
+  <script src="../js/home-credit-explorers.js?v=5" defer></script>
+  <script src="../js/home-credit.js?v=8" defer></script>
 </head>
 <body class="credit-case">
 
@@ -165,16 +165,19 @@
             </div>
             <p>No blend estudado na V4, a calibração isotônica reduziu o Brier de 0,06552 para 0,06548 e o Log Loss de 0,23623 para 0,23597. A Average Precision caiu de 0,29185 para 0,28499. A correção de escala teve um ganho pequeno nas métricas probabilísticas e alterou a ordenação por empates.</p>
 
-            <h3 id="v4-1">V4.1 · Um experimento independente com LightGBM</h3>
-            <p>A V4.1 usa a média das previsões de três modelos LightGBM ajustados em validação cruzada. A execução usou 125 atributos, semente 42 e 61.503 observações de holdout. O blend da V4 original permanece acima, com seu próprio protocolo e resultado.</p>
-            <p class="credit-empty" data-empty="calibration-v41">Resultados da calibração V4.1 indisponíveis.</p>
-            <div class="credit-wide" data-result="calibration-v41"></div>
-            <p>No holdout da V4.1, as probabilidades originais tiveram o menor Brier Score e o menor Log Loss. A calibração isotônica ficou próxima dessas métricas e a sigmoide aumentou o erro nas duas.</p>
-            <h3>Quais contribuições movem o score do LightGBM explicativo V4.1?</h3>
-            <p>O SHAP explica um LightGBM separado, ajustado em todo o desenvolvimento, em uma amostra de 300 observações. Os valores descrevem contribuições do modelo, sem interpretação causal. O eixo segue a escala de saída do explainer; o pacote não documenta a unidade exata.</p>
-            <p class="credit-empty" data-empty="shap-v41">Agregados SHAP da V4.1 indisponíveis.</p>
-            <div class="credit-wide" data-result="shap-v41"></div>
-            <p class="credit-source">Fonte: v4_1_shap_individual.csv e v4_1_shap_feature_importance.csv. As contagens de valores ausentes são exibidas separadamente. A distribuição inclui suas contribuições quando calculadas pelo explainer.</p>
+            <details class="credit-disclosure" id="v4-1">
+              <summary>Estudo complementar V4.1 · LightGBM</summary>
+              <p>Experimento independente do blend da V4. Média de três LightGBM em validação cruzada, 125 atributos, semente 42 e 61.503 observações de holdout.</p>
+              <p class="credit-empty" data-empty="calibration-v41">Resultados da calibração V4.1 indisponíveis.</p>
+              <div class="credit-wide" data-result="calibration-v41"></div>
+              <details class="credit-disclosure">
+                <summary>Ver histogramas SHAP do LightGBM explicativo</summary>
+                <p>O SHAP explica um LightGBM separado, ajustado em todo o desenvolvimento. Os histogramas agregam contribuições de 300 observações e incluem contribuições finitas para atributos ausentes. A unidade exata da saída do explainer segue sem confirmação.</p>
+                <p class="credit-empty" data-empty="shap-v41">Agregados SHAP da V4.1 indisponíveis.</p>
+                <div class="credit-wide" data-result="shap-v41"></div>
+              </details>
+              <p class="credit-source"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/RESULTADOS.md">Protocolo e fontes da V4.1</a></p>
+            </details>
           </section>
           <section class="credit-section" id="decisao">
             <h2>Da previsão à decisão</h2>

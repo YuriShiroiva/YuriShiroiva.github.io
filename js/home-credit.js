@@ -442,11 +442,19 @@ const validCurve = (points) => Array.isArray(points) && points.length > 0
 
 async function loadResults() {
   if (resultsUrl.protocol === 'file:') return;
+  const pending = Array.from(document.querySelectorAll('[data-empty]'), (element) => ({
+    element, fallback: element.textContent,
+  }));
+  pending.forEach(({ element }) => {
+    element.setAttribute('role', 'status');
+    element.textContent = translate('Carregando resultados…', 'Loading results…');
+  });
+  let unavailable = false;
   try {
     const response = await fetch(resultsUrl);
-    if (!response.ok) return;
+    if (!response.ok) throw new Error('Results request failed');
     const data = await response.json();
-    if (data?.schemaVersion !== 1) return;
+    if (data?.schemaVersion !== 1) throw new Error('Unsupported results manifest');
     const panels = [
       ['v1', renderBaseline], ['v2', renderFeatures], ['v3', renderComparison],
       ['v4', renderCalibration], ['v4_1', renderIndependentV41], ['v5', renderMonitoring],
@@ -461,7 +469,14 @@ async function loadResults() {
       await stabilityExplorer(data.v4?.decision?.scoreBins, data.v5);
     }
   } catch {
-    // The static page already provides the pending state.
+    unavailable = true;
+  } finally {
+    pending.forEach(({ element, fallback }) => {
+      if (!element.hidden) element.textContent = unavailable
+        ? translate('Não foi possível carregar os resultados. Recarregue a página para tentar novamente.',
+          'Results could not be loaded. Reload the page to try again.')
+        : fallback;
+    });
   }
 }
 

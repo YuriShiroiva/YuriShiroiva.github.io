@@ -708,3 +708,13 @@ TR.update({
     "Agregados SHAP da V4.1 indisponíveis.": "V4.1 SHAP aggregates unavailable.",
     "Fonte: v4_1_shap_individual.csv e v4_1_shap_feature_importance.csv. As contagens de valores ausentes são exibidas separadamente. A distribuição inclui suas contribuições quando calculadas pelo explainer.": "Source: v4_1_shap_individual.csv and v4_1_shap_feature_importance.csv. Missing feature values are counted separately. Their contributions remain in the distribution when calculated by the explainer.",
 })
+
+TR.update({
+    "Estudo complementar V4.1 · LightGBM": "Supplementary study V4.1 · LightGBM",
+    "Experimento independente do blend da V4. Média de três LightGBM em validação cruzada, 125 atributos, semente 42 e 61.503 observações de holdout.": "An experiment independent of the V4 blend. Mean of three cross-validated LightGBM models, 125 features, seed 42, and 61,503 holdout observations.",
+    "Resultados da calibração V4.1 indisponíveis.": "V4.1 calibration results unavailable.",
+    "Ver histogramas SHAP do LightGBM explicativo": "View SHAP histograms for the explanatory LightGBM",
+    "O SHAP explica um LightGBM separado, ajustado em todo o desenvolvimento. Os histogramas agregam contribuições de 300 observações e incluem contribuições finitas para atributos ausentes. A unidade exata da saída do explainer segue sem confirmação.": "SHAP explains a separate LightGBM fitted on the entire development set. The histograms aggregate contributions from 300 observations and include finite contributions for missing features. The explainer’s exact output unit remains unconfirmed.",
+    "Agregados SHAP da V4.1 indisponíveis.": "V4.1 SHAP aggregates unavailable.",
+    "Protocolo e fontes da V4.1": "V4.1 protocol and sources",
+})
