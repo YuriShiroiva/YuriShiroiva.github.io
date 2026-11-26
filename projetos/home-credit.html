@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Risco de crédito com Home Credit | Yuri Shiroiva</title>
-  <meta name="description" content="Da estimativa de inadimplência ao monitoramento, em cinco notebooks reproduzíveis no Kaggle.">
+  <title>Home Credit Default Risk — Credit Risk Intelligence | Yuri Shiroiva</title>
+  <meta name="description" content="Classificação desbalanceada, calibração e monitoramento de risco de crédito em cinco notebooks Python.">
   <meta name="theme-color" content="#f2f2f0">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Risco de crédito com Home Credit">
-  <meta property="og:description" content="Da estimativa de inadimplência ao monitoramento, em cinco notebooks reproduzíveis no Kaggle.">
+  <meta property="og:title" content="Home Credit Default Risk — Credit Risk Intelligence">
+  <meta property="og:description" content="Classificação desbalanceada, calibração e monitoramento de risco de crédito em cinco notebooks Python.">
   <link rel="canonical" href="https://yurishiroiva.github.io/projetos/home-credit.html">
   <link rel="alternate" hreflang="pt-BR" href="https://yurishiroiva.github.io/projetos/home-credit.html">
   <link rel="alternate" hreflang="en" href="https://yurishiroiva.github.io/en/projects/home-credit.html">
@@ -22,15 +22,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css?v=20261010a">
-  <link rel="stylesheet" href="../css/home-credit.css">
-  <script src="../js/home-credit.js" defer></script>
+  <link rel="stylesheet" href="../css/home-credit.css?v=2">
+  <script src="../js/home-credit.js?v=2" defer></script>
 </head>
-<body class="case">
-
-  <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+<body class="case credit-case">
 
   <header class="topbar">
     <div class="topbar__item">
@@ -45,27 +42,36 @@
   </header>
   <a class="topbar__cta magnetic" href="../index.html#contato"><span class="roll"><span data-text="Fale comigo">Fale comigo</span></span></a>
 
-  <main>
-    <section class="case-hero" id="topo">
+  <a class="credit-skip" href="#estudo">Ir para o estudo de caso</a>
+  <main id="estudo">
+    <section class="case-hero credit-hero" id="topo">
       <a class="back-link" href="../index.html#projetos">Todos os projetos</a>
       <p class="label">Machine learning aplicado a crédito</p>
-      <h1 class="case-title">Risco de crédito com Home Credit</h1>
-      <p class="case-lead">Da estimativa de inadimplência ao monitoramento, em cinco notebooks reproduzíveis no Kaggle.</p>
+      <h1 class="case-title" lang="en">Home Credit Default Risk — Credit Risk Intelligence</h1>
+      <p class="case-lead">Classificação desbalanceada, calibração e monitoramento de risco de crédito em cinco notebooks Python.</p>
       <dl class="case-meta">
         <div><dt>Papel</dt><dd>Autor</dd></div>
         <div><dt>Contexto</dt><dd>Kaggle</dd></div>
         <div><dt>Stack</dt><dd>Python · LightGBM · XGBoost · CatBoost · SHAP</dd></div>
       </dl>
+      <div class="credit-overview">
+        <div><strong>307.511</strong><span>Solicitações rotuladas na base</span></div>
+        <div><strong>8,07%</strong><span>Classe positiva na base</span></div>
+        <div><strong>5</strong><span>Métodos no protocolo comparativo</span></div>
+      </div>
       <nav class="credit-nav" aria-label="Nesta página">
         <a href="#base">Base de treino</a>
+        <a href="#arquitetura">Arquitetura</a>
+        <a href="#resultados">Desempenho</a>
+        <a href="#diagnosticos">Diagnósticos</a>
         <a href="#decisao">Simulador de decisão</a>
-        <a href="#notebooks">Os cinco notebooks</a>
+        <a href="#notebooks">Notebooks</a>
       </nav>
     </section>
     <section class="case-section">
       <h2 class="label">A pergunta</h2>
       <div class="case-body"><p class="case-big">O que muda quando passamos de um ranking de risco para uma decisão de crédito?</p>
-        <p>O ponto de partida é a competição Home Credit Default Risk. Cada linha representa uma solicitação de crédito. O projeto usa o histórico disponível para estimar o risco e investiga separadamente a qualidade do ranking, das probabilidades e do limiar de decisão.</p></div>
+        <p>O ponto de partida é a competição Home Credit Default Risk. Cada linha representa uma solicitação de crédito. O estudo combina os dados da solicitação com históricos de crédito para investigar três questões: quem tem maior risco, quão confiável é a probabilidade estimada e quais erros surgem ao aplicar um limiar.</p></div>
     </section>
 
     <section class="case-section" id="base">
@@ -85,16 +91,102 @@
       </div>
     </section>
 
+    <section class="credit-section" id="arquitetura">
+      <h2>Arquitetura técnica</h2>
+      <p>Fluxo dos notebooks. A validação de dados inclui checagens de chaves, rótulos e qualidade. O monitoramento implementado compara amostras da competição.</p>
+      <ol class="credit-flow" lang="en">
+        <li>Home Credit Dataset</li>
+        <li>Data Validation</li>
+        <li>Feature Engineering</li>
+        <li>Model Training</li>
+        <li>Cross-Validation</li>
+        <li>Ensemble Learning</li>
+        <li>Probability Calibration</li>
+        <li>Explainability</li>
+        <li>Decision Analysis</li>
+        <li>Model Monitoring</li>
+      </ol>
+      <div class="credit-scope">
+        <p>Implementado nos notebooks: preparação relacional, experimentos de classificação, calibração e diagnóstico offline.</p>
+        <p>Escopo conceitual: comparação por safras temporais, acompanhamento de desfechos e governança de decisões em produção.</p>
+      </div>
+    </section>
+
+    <section class="credit-section" id="resultados">
+      <h2>Model Performance — Comparative Evaluation</h2>
+      <div class="credit-panel">
+        <p class="credit-empty" data-empty="models">Aguardando execução/validação</p>
+        <p data-performance-meta>Amostra de avaliação: holdout estratificado de 20% do application_train da V3, com semente 42. Tamanho observado pendente.</p>
+        <p>A V3 usa quatro folds estratificados no desenvolvimento completo, ou três em FAST_MODE. O blending usa uma média simples e o stacking usa regressão logística treinada com previsões fora do fold. A comparação usa scores brutos no mesmo holdout.</p>
+        <div class="credit-scroll" tabindex="0" role="region" aria-label="Tabela de métricas comparativas">
+          <table class="credit-table"><caption>Cinco métodos na mesma amostra rotulada</caption>
+          <thead>
+            <tr><th scope="col">Modelo</th><th scope="col">ROC-AUC</th><th scope="col">Average Precision</th><th scope="col">Brier Score</th>
+          </tr>
+        </thead>
+        <tbody data-result="models">
+          <tr><th scope="row">LightGBM</th><td>Pendente</td><td>Pendente</td><td>Pendente</td>
+        </tr>
+        <tr><th scope="row">XGBoost</th><td>Pendente</td><td>Pendente</td><td>Pendente</td>
+      </tr>
+      <tr><th scope="row">CatBoost</th><td>Pendente</td><td>Pendente</td><td>Pendente</td>
+    </tr>
+    <tr><th scope="row">Blending</th><td>Pendente</td><td>Pendente</td><td>Pendente</td>
+  </tr>
+  <tr><th scope="row">Stacking</th><td>Pendente</td><td>Pendente</td><td>Pendente</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>ROC-AUC e Average Precision favorecem valores maiores. Brier Score favorece valores menores. Destaques indicam a melhor estimativa pontual por coluna.</p>
+</div>
+</section>
+    <section class="credit-section" id="diagnosticos">
+      <h2>Model Diagnostics & Explainability</h2>
+      <div class="credit-grid">
+        <article class="credit-panel">
+          <h3>Model Discrimination</h3>
+          <p>ROC mostra a relação entre recall e taxa de falsos positivos. Precision–Recall evidencia o custo em precisão ao recuperar mais positivos. A prevalência do holdout é a referência para interpretar Average Precision.</p>
+          <p class="credit-empty" data-empty="roc">Aguardando curvas ROC e Precision–Recall. Importe v3_holdout_predictions.csv para gerar as curvas e preencher a tabela comparativa.</p>
+          <div data-result="roc">
+          </div>
+        </article>
+        <article class="credit-panel">
+          <h3>Explainable AI</h3>
+          <p>O TreeExplainer analisa um LightGBM de 500 árvores configurado para explicabilidade, ajustado no desenvolvimento. O summary plot mostra direção e dispersão das contribuições e a importância global usa a média de |SHAP| em até 250 observações do holdout. Waterfall descreve uma previsão individual. Essas contribuições representam associações aprendidas pelo modelo. Inferência causal exigiria um desenho de avaliação próprio.</p>
+          <p class="credit-empty" data-empty="shap">Aguardando a importância SHAP da V4 e a imagem do summary plot. O waterfall é opcional e depende de exportação adicional.</p>
+          <div data-result="shap">
+          </div>
+        </article>
+        <article class="credit-panel">
+          <h3>Probability Calibration</h3>
+          <p>A curva de confiabilidade compara a probabilidade média prevista com a frequência observada por faixa. ROC-AUC mede ordenação. Brier mede erro quadrático das probabilidades e Log Loss penaliza previsões erradas com alta confiança. A V4 compara o blend bruto e calibrado no holdout.</p>
+          <p class="credit-empty" data-empty="calibration">Aguardando as previsões calibradas e métricas de holdout da V4.</p>
+          <div data-result="calibration">
+          </div>
+        </article>
+        <article class="credit-panel">
+          <h3>Data Drift & Monitoring</h3>
+          <p>O PSI resume diferenças de distribuição entre desenvolvimento e holdout. Diferenças de distribuição exigem métricas com rótulos para investigar degradação preditiva. A V5 calcula métricas por segmento e intervalos bootstrap no holdout. O split é aleatório e a comparação é transversal. Os scores de referência são OOF e os de avaliação vêm da inferência no holdout, o que também pode alterar a distribuição.</p>
+          <p class="credit-empty" data-empty="monitoring">Aguardando PSI, métricas por segmento e intervalos bootstrap da V5. Distribuições por população exigem gráficos adicionais da execução.</p>
+          <div data-result="monitoring">
+          </div>
+        </article>
+      </div>
+    </section>
     <section class="case-section" id="decisao">
       <h2 class="label">Simulador de decisão</h2>
       <div class="case-body">
         <p class="case-big">Quanto custa deixar um caso de risco passar?</p>
-        <p>O notebook 04 testa custos hipotéticos de 1 para um falso alerta e 10 para um caso de risco que passa sem alerta. Nesta simulação, varie a probabilidade e o custo para comparar a perda esperada de cada ação.</p>
+        <p>O notebook 04 testa custos hipotéticos de 1 para um falso alerta e 10 para um caso de risco que passa sem alerta. Nesta simulação, varie a probabilidade e os custos para comparar a perda esperada de cada ação.</p>
         <figure class="credit-chart" data-credit-simulator>
           <figcaption>Perda esperada por solicitação (cenário hipotético)</figcaption>
           <div class="credit-controls" hidden>
             <label><span>Probabilidade de dificuldade</span> <output for="credit-probability" data-credit-probability-value>12%</output>
               <input type="range" id="credit-probability" min="0" max="100" value="12">
+            </label>
+            <label><span>Custo de um falso alerta</span> <output for="credit-false" data-credit-false-value>1</output>
+              <input type="range" id="credit-false" min="1" max="20" value="1">
             </label>
             <label><span>Custo de um caso sem alerta</span> <output for="credit-missed" data-credit-missed-value>10×</output>
               <input type="range" id="credit-missed" min="1" max="20" value="10">
@@ -108,55 +200,114 @@
           <small>Exemplo inicial com probabilidade de 12%. As duas barras usam a mesma escala em cada cenário.</small>
         </figure>
         <p>Se a probabilidade estimada for p, a perda de sinalizar é (1 − p) × 1 e a de seguir sem alerta é p × o custo do caso perdido. O limiar teórico é o ponto em que as perdas se igualam. No notebook, o limiar é escolhido empiricamente no conjunto de desenvolvimento e avaliado em uma amostra reservada.</p>
+        <article class="credit-panel credit-decision">
+          <h3>Análise do limiar com dados rotulados</h3>
+          <p>A V4 escolhe o limiar com previsões calibradas por cross-fitting no desenvolvimento. O holdout avalia o limiar fixado no desenvolvimento. Os custos são hipotéticos e o sinal indica risco para revisão.</p>
+          <p class="credit-empty" data-empty="decision">Aguardando os agregados da V4. A matriz de confusão e a curva de custo serão exibidas após a integração.</p>
+          <div data-result="decision"></div>
+        </article>
       </div>
     </section>
 
-    <section class="case-section" id="notebooks">
-      <h2 class="label">Os cinco notebooks</h2>
-      <ol class="steps">
-        <li class="step">
-          <span class="step__num">01</span>
-          <h3><a href="/assets/projects/home-credit/01_exploracao_baseline.ipynb" download>Exploração e baseline</a></h3>
-          <p>Explora o desbalanceamento do alvo e treina um LightGBM usando apenas as tabelas de solicitações. A validação estratificada gera previsões fora da amostra de treinamento de cada fold, avaliadas por ROC-AUC e Average Precision.</p>
-        </li>
-        <li class="step">
-          <span class="step__num">02</span>
-          <h3><a href="/assets/projects/home-credit/02_feature_engineering_relacional.ipynb" download>Atributos relacionais</a></h3>
-          <p>Agrega históricos de bureau, contratos anteriores, parcelas, saldos e cartões em uma linha por solicitação. A comparação com e sem essas variáveis mede a contribuição dos históricos no mesmo protocolo de validação.</p>
-        </li>
-        <li class="step">
-          <span class="step__num">03</span>
-          <h3><a href="/assets/projects/home-credit/03_advanced_ensemble.ipynb" download>Ensemble com previsões fora do fold</a></h3>
-          <p>Combina LightGBM, XGBoost e CatBoost por blending e stacking. As previsões fora do fold alimentam o modelo de segundo nível.</p>
-        </li>
-        <li class="step">
-          <span class="step__num">04</span>
-          <h3><a href="/assets/projects/home-credit/04_SHAP_calibracao_decisao.ipynb" download>Calibração, SHAP e limiar</a></h3>
-          <p>Investiga se as probabilidades acompanham as frequências observadas, explora quais atributos influenciam as previsões com SHAP e examina como o custo dos erros afeta a escolha do limiar.</p>
-        </li>
-        <li class="step">
-          <span class="step__num">05</span>
-          <h3><a href="/assets/projects/home-credit/05_monitoramento_risco_modelo.ipynb" download>Monitoramento de risco</a></h3>
-          <p>Usa PSI para detectar mudanças de distribuição, inspeciona métricas por segmento e usa bootstrap para estimar incerteza. A avaliação de desempenho precisa de desfechos observados.</p>
-        </li>
-      </ol>
-    </section>
 
-    <section class="case-section">
-      <h2 class="label">Como reproduzir</h2>
-      <div class="case-body"><p>Baixe os notebooks, importe-os em ordem no Kaggle e anexe os dados da competição. Use FAST_MODE quando disponível para testar o fluxo. Os notebooks de calibração e monitoramento reexecutam as etapas de que dependem.</p>
-        <p><a href="https://www.kaggle.com/competitions/home-credit-default-risk">Abrir a competição no Kaggle</a></p></div>
-    </section>
-
-    <section class="case-section">
-      <h2 class="label">Escopo da avaliação</h2>
-      <div class="case-body"><p>Os notebooks contêm código e instruções. As métricas e gráficos dependem da execução com os dados da competição. Uma aplicação real ainda exigiria validação temporal, revisão dos custos dos erros e governança do modelo.</p></div>
-    </section>
+    <section class="credit-section" id="notebooks">
+      <h2>Research & Development Pipeline</h2>
+      <p>Para reproduzir, importe os notebooks no Kaggle, anexe a base da competição e comece com FAST_MODE quando disponível. Faça uma execução completa para obter métricas comparáveis.</p>
+      <ol class="credit-research">
+        <li class="credit-panel">
+          <h3 lang="en">V1 — Baseline Modeling</h3>
+          <p>Estabelecer um baseline de LightGBM com atributos da solicitação.</p>
+          <dl>
+            <div><dt>Ferramentas</dt><dd>Python · Pandas · LightGBM · scikit-learn</dd>
+          </div>
+          <div><dt>Competências</dt><dd>Exploração do alvo, classificação desbalanceada e validação estratificada.</dd>
+        </div>
+        <div><dt>Evidência disponível</dt><dd data-notebook-state="1">Código disponível. Execução ainda sem saída publicada.</dd>
+      </div>
+      <div><dt>Saída esperada</dt><dd><code>v1_cv_metrics.csv</code></dd>
+    </div>
+  </dl>
+  <div class="credit-actions"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/01_exploracao_baseline.ipynb">Ver no GitHub</a>
+  <a href="/assets/projects/home-credit/01_exploracao_baseline.ipynb" download>Baixar notebook</a>
+</div>
+</li>
+<li class="credit-panel">
+<h3 lang="en">V2 — Advanced Feature Engineering</h3>
+<p>Medir a contribuição dos históricos no mesmo particionamento da V2.</p>
+<dl>
+  <div><dt>Ferramentas</dt><dd>Pandas · NumPy · LightGBM</dd>
+</div>
+<div><dt>Competências</dt><dd>Junções por chave, agregação por solicitação e atributos financeiros e temporais.</dd>
+</div>
+<div><dt>Evidência disponível</dt><dd data-notebook-state="2">Código disponível. Execução ainda sem saída publicada.</dd>
+</div>
+<div><dt>Saída esperada</dt><dd><code>experimentos_v2.csv</code></dd>
+</div>
+</dl>
+<div class="credit-actions"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/02_feature_engineering_relacional.ipynb">Ver no GitHub</a>
+<a href="/assets/projects/home-credit/02_feature_engineering_relacional.ipynb" download>Baixar notebook</a>
+</div>
+</li>
+<li class="credit-panel">
+<h3 lang="en">V3 — Ensemble Learning</h3>
+<p>Comparar três modelos de boosting, blending e stacking num holdout comum.</p>
+<dl>
+<div><dt>Ferramentas</dt><dd>LightGBM · XGBoost · CatBoost · scikit-learn</dd>
+</div>
+<div><dt>Competências</dt><dd>Gradient boosting, previsões OOF e regressão logística no segundo nível.</dd>
+</div>
+<div><dt>Evidência disponível</dt><dd data-notebook-state="3">Código disponível. Execução ainda sem saída publicada.</dd>
+</div>
+<div><dt>Saída esperada</dt><dd><code>v3_model_comparison.csv</code></dd>
+</div>
+</dl>
+<div class="credit-actions"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/03_advanced_ensemble.ipynb">Ver no GitHub</a>
+<a href="/assets/projects/home-credit/03_advanced_ensemble.ipynb" download>Baixar notebook</a>
+</div>
+</li>
+<li class="credit-panel">
+<h3 lang="en">V4 — Explainable AI & Calibration</h3>
+<p>Avaliar as probabilidades do blend e explicar um LightGBM separado.</p>
+<dl>
+<div><dt>Ferramentas</dt><dd>SHAP · scikit-learn · Matplotlib</dd>
+</div>
+<div><dt>Competências</dt><dd>Calibração sigmoide e isotônica, Brier Score e otimização de limiar.</dd>
+</div>
+<div><dt>Evidência disponível</dt><dd data-notebook-state="4">Código disponível. Execução ainda sem saída publicada.</dd>
+</div>
+<div><dt>Saída esperada</dt><dd><code>v4_calibration_holdout_metrics.csv</code></dd>
+</div>
+</dl>
+<div class="credit-actions"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/04_SHAP_calibracao_decisao.ipynb">Ver no GitHub</a>
+<a href="/assets/projects/home-credit/04_SHAP_calibracao_decisao.ipynb" download>Baixar notebook</a>
+</div>
+</li>
+<li class="credit-panel">
+<h3 lang="en">V5 — Model Risk Management</h3>
+<p>Investigar estabilidade e incerteza no holdout rotulado.</p>
+<dl>
+<div><dt>Ferramentas</dt><dd>Pandas · NumPy · scikit-learn · Matplotlib</dd>
+</div>
+<div><dt>Competências</dt><dd>PSI, drift, análise por segmentos, bootstrap e comunicação de risco.</dd>
+</div>
+<div><dt>Evidência disponível</dt><dd data-notebook-state="5">Código disponível. Execução ainda sem saída publicada.</dd>
+</div>
+<div><dt>Saída esperada</dt><dd><code>v5_psi_features.csv</code></dd>
+</div>
+</dl>
+<div class="credit-actions"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/05_monitoramento_risco_modelo.ipynb">Ver no GitHub</a>
+<a href="/assets/projects/home-credit/05_monitoramento_risco_modelo.ipynb" download>Baixar notebook</a>
+</div>
+</li>
+</ol>
+<p class="credit-actions"><a href="https://www.kaggle.com/competitions/home-credit-default-risk">Abrir a competição no Kaggle</a> <a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/RESULTADOS.md">Contrato de integração dos resultados</a>
+</p>
+</section>
   </main>
 
   <footer class="footbar">
     <span>© <span data-year>2026</span> Yuri Shiroiva</span>
-    <span class="hide-sm">Curitiba, PR · <span data-clock>--:--:--</span></span>
+    <span class="hide-sm">Curitiba, PR</span>
     <a href="#topo">Voltar ao topo ↑</a>
   </footer>
 
@@ -200,9 +351,6 @@
     </div>
   </nav>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous"></script>
   <script src="../js/main.js?v=20261010a"></script>
 </body>
 </html>

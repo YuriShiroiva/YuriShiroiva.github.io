@@ -13,6 +13,10 @@
 
 .credit-nav a:hover { background: #e8e2f9; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .credit-nav a { transition: background-color .16s ease-out; }
+}
+
 .credit-chart {
   --credit-accent: #6243ae;
   margin: 1.5rem 0;
@@ -72,3 +76,99 @@
 .credit-threshold strong { color: var(--credit-accent); white-space: nowrap; }
 
 .case-section:has(.credit-chart) { scroll-margin-top: 2rem; }
+
+.credit-case {
+  --credit-accent: #54349e;
+  --credit-ink: #241940;
+  --credit-line: #ded9e8;
+}
+
+.credit-hero {
+  background: radial-gradient(ellipse at 100% 12%, #e8e1f5, transparent 65%);
+}
+
+.credit-hero .case-title { max-width: 19ch; font-size: clamp(2.4rem, 7vw, 7rem); overflow-wrap: anywhere; }
+.credit-hero .case-meta { grid-template-columns: 1fr 1fr 2fr; margin-top: 2rem; }
+.credit-overview, .credit-scope, .credit-grid, .credit-research {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.credit-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 2rem; }
+.credit-overview div, .credit-scope p {
+  padding: 1rem;
+  border: 1px solid var(--credit-line);
+  border-radius: .9rem;
+  background: #ffffffa6;
+}
+.credit-overview strong { display: block; font-size: clamp(1.5rem, 4vw, 3rem); color: var(--credit-ink); }
+.credit-overview span { color: #494258; }
+.credit-section { padding: clamp(3.5rem, 8vw, 8rem) var(--pad) 0; scroll-margin-top: 1.5rem; }
+.credit-section h2 { margin-bottom: 1rem; font-size: clamp(1.85rem, 4.5vw, 4rem); line-height: 1.05; letter-spacing: -.035em; }
+.credit-section > p { max-width: 68ch; margin-bottom: 1.4rem; }
+.credit-panel {
+  min-width: 0;
+  padding: clamp(1rem, 2.6vw, 2rem);
+  border: 1px solid var(--credit-line);
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--credit-ink);
+}
+.credit-panel h3 { font-size: clamp(1.2rem, 2.2vw, 1.65rem); line-height: 1.2; }
+.credit-panel p { margin-top: .7rem; }
+.credit-panel dt { font-weight: 700; }
+.credit-panel dd { margin: 0; }
+.credit-panel dl > div { margin-top: .7rem; }
+.credit-empty { padding: .8rem 1rem; background: #f1edf8; border-inline-start: 3px solid #8468bb; border-radius: .3rem; }
+.credit-research, .credit-flow { padding: 0; list-style: none; }
+.credit-research { margin: 1.5rem 0; }
+.credit-research code { overflow-wrap: anywhere; }
+.credit-flow { display: grid; gap: .6rem; margin: 1.3rem 0; counter-reset: flow; }
+.credit-flow li {
+  position: relative;
+  counter-increment: flow;
+  padding: .7rem 1rem;
+  background: #ebe5f5;
+  border-radius: .5rem;
+  font-weight: 600;
+}
+.credit-flow li::before { content: counter(flow, decimal-leading-zero) "  "; color: var(--credit-accent); }
+.credit-flow li + li::after { content: ""; position: absolute; inset: -.6rem auto auto 1.5rem; width: 1px; height: .6rem; background: var(--credit-accent); }
+.credit-scope p:last-child { border-style: dashed; }
+.credit-actions { display: flex; flex-wrap: wrap; gap: .65rem 1rem; margin-top: 1rem; }
+.credit-actions a, .credit-case .credit-panel a { color: var(--credit-accent); text-decoration: underline; text-underline-offset: .2em; }
+.credit-scroll { overflow-x: auto; margin: .9rem 0; }
+.credit-table { border-collapse: collapse; width: 100%; text-align: left; font-size: .93rem; font-variant-numeric: tabular-nums; }
+.credit-table caption { padding-bottom: .4rem; font-weight: 700; text-align: left; }
+.credit-table th, .credit-table td { padding: .55rem .65rem; border-bottom: 1px solid var(--credit-line); vertical-align: top; }
+.credit-table thead { background: #f1edf8; }
+.credit-best { background: #e8f1e9; font-weight: 700; }
+.credit-best span { display: block; font-size: .74rem; }
+.credit-decision { margin-top: 1.5rem; }
+.credit-plot { margin: 1rem 0; }
+.credit-plot figcaption { font-weight: 700; }
+.credit-plot summary { cursor: pointer; color: var(--credit-accent); font-weight: 700; }
+.credit-plot svg, .credit-plot img { display: block; width: 100%; height: auto; margin-top: .5rem; }
+.credit-plot svg { color: var(--credit-ink); }
+.credit-plot text { font-size: 12px; fill: currentColor; }
+.credit-keys { display: flex; flex-wrap: wrap; padding: 0; list-style: none; gap: .3rem 1rem; font-size: .85rem; }
+.credit-keys span { display: inline-block; width: 1.25rem; margin: 0 .3rem .22rem 0; border-top: 2px solid var(--key-color); }
+.credit-bar-cell { min-width: 6rem; }
+.credit-bar-cell meter { display: block; width: 100%; height: .65rem; accent-color: var(--credit-accent); }
+.credit-skip { position: fixed; z-index: 10000; top: 1rem; left: 1rem; padding: .75rem; border-radius: .4rem; background: #fff; color: var(--credit-ink); }
+.credit-skip:not(:focus) { clip-path: inset(50%); }
+.credit-case :focus-visible { outline: 2px solid var(--credit-accent); outline-offset: 3px; }
+.credit-case [data-result] { min-width: 0; }
+.credit-section:last-child { margin-bottom: 4rem; }
+
+@media (min-width: 64rem) {
+  .credit-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .credit-flow li + li::after { inset: 50% auto auto -.6rem; width: .6rem; height: 1px; }
+  .credit-flow li:nth-child(6)::after { display: none; }
+}
+
+@media (max-width: 44rem) {
+  .credit-hero .case-meta, .credit-overview, .credit-scope, .credit-grid, .credit-research { grid-template-columns: 1fr; }
+  .credit-overview { gap: .5rem; }
+  .credit-overview div { display: flex; align-items: baseline; gap: .7rem; }
+}
