@@ -24,9 +24,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/style.css?v=20261010a">
-  <link rel="stylesheet" href="../../css/home-credit.css?v=4">
-  <script src="../../js/home-credit-explorers.js?v=1" defer></script>
-  <script src="../../js/home-credit.js?v=4" defer></script>
+  <link rel="stylesheet" href="../../css/home-credit.css?v=6">
+  <script src="../../js/home-credit-explorers.js?v=4" defer></script>
+  <script src="../../js/home-credit.js?v=7" defer></script>
 </head>
 <body class="credit-case">
 
@@ -164,6 +164,17 @@
             <div class="credit-wide" data-result="calibration">
             </div>
             <p>For the blend studied in V4, isotonic calibration reduced Brier from 0.06552 to 0.06548 and log loss from 0.23623 to 0.23597. Average precision fell from 0.29185 to 0.28499. Rescaling slightly improved probability metrics and changed the ranking through ties.</p>
+
+            <h3 id="v4-1">V4.1 · An independent LightGBM experiment</h3>
+            <p>V4.1 averages predictions from three LightGBM models fitted in cross-validation. The run used 125 features, seed 42, and 61,503 holdout observations. The original V4 blend remains above with its own protocol and results.</p>
+            <p class="credit-empty" data-empty="calibration-v41">V4.1 calibration results unavailable.</p>
+            <div class="credit-wide" data-result="calibration-v41"></div>
+            <p>On the V4.1 holdout, the original probabilities had the lowest Brier score and log loss. Isotonic calibration stayed close on both metrics, and sigmoid calibration increased both errors.</p>
+            <h3>Which contributions move the explanatory V4.1 LightGBM score?</h3>
+            <p>SHAP explains a separate LightGBM fitted on the entire development set, using a sample of 300 observations. The values describe model contributions without a causal interpretation. The axis uses the explainer output scale; the export does not document the exact unit.</p>
+            <p class="credit-empty" data-empty="shap-v41">V4.1 SHAP aggregates unavailable.</p>
+            <div class="credit-wide" data-result="shap-v41"></div>
+            <p class="credit-source">Source: v4_1_shap_individual.csv and v4_1_shap_feature_importance.csv. Missing feature values are counted separately. Their contributions remain in the distribution when calculated by the explainer.</p>
           </section>
           <section class="credit-section" id="decisao">
             <h2>From prediction to decision</h2>
@@ -219,28 +230,34 @@
           </section>
           <section class="credit-section" id="notebooks">
             <h2>Methods and code</h2>
+            <p class="credit-method-flow">Applications and histories → application-level features → cross-validation and holdout → calibration → decision → stability.</p>
             <p>The code uses Python, Pandas, NumPy, scikit-learn, LightGBM, XGBoost, CatBoost, SHAP, and Matplotlib in Kaggle. Attach the competition dataset to each notebook. The integration contract describes the exports and the importer that computes public aggregates.</p>
             <p>In the full V3 run, development uses four stratified folds. Holdout predictions for the base models are averaged across folds. V4 selects the calibrator and threshold on development data before computing holdout metrics. To reproduce the study, save each notebook’s outputs in a separate directory.</p>
             <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io">GitHub repository</a> <a href="https://www.kaggle.com/competitions/home-credit-default-risk">Kaggle dataset</a> <a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/RESULTADOS.md">Results integration contract</a>
             </p>
             <ol class="credit-notebooks">
-              <li><strong>Baseline and cross-validation</strong>
+              <li><strong>Baseline and validation</strong>
+                <p class="credit-notebook-summary">LightGBM and discrimination metrics by stratified fold.</p>
                 <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/01_exploracao_baseline.ipynb">View on GitHub</a> <a href="/assets/projects/home-credit/01_exploracao_baseline.ipynb" download>Download notebook</a>
                 </p>
               </li>
-              <li><strong>Relational feature engineering</strong>
+              <li><strong>Relational features</strong>
+                <p class="credit-notebook-summary">Credit-history aggregates and out-of-fold comparison.</p>
                 <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/02_feature_engineering_relacional.ipynb">View on GitHub</a> <a href="/assets/projects/home-credit/02_feature_engineering_relacional.ipynb" download>Download notebook</a>
                 </p>
               </li>
-              <li><strong>Boosting and ensembles</strong>
+              <li><strong>Ensembles</strong>
+                <p class="credit-notebook-summary">Comparison of boosting, blending, and stacking on a common holdout.</p>
                 <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/03_advanced_ensemble.ipynb">View on GitHub</a> <a href="/assets/projects/home-credit/03_advanced_ensemble.ipynb" download>Download notebook</a>
                 </p>
               </li>
-              <li><strong>Explainability, calibration, and threshold</strong>
+              <li><strong>Explainability and calibration</strong>
+                <p class="credit-notebook-summary">LightGBM SHAP, probability reliability, and thresholds.</p>
                 <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/04_SHAP_calibracao_decisao.ipynb">View on GitHub</a> <a href="/assets/projects/home-credit/04_SHAP_calibracao_decisao.ipynb" download>Download notebook</a>
                 </p>
               </li>
-              <li><strong>Monitoring and uncertainty</strong>
+              <li><strong>Stability and segments</strong>
+                <p class="credit-notebook-summary">PSI, performance by age group, and bootstrap uncertainty.</p>
                 <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/05_monitoramento_risco_modelo.ipynb">View on GitHub</a> <a href="/assets/projects/home-credit/05_monitoramento_risco_modelo.ipynb" download>Download notebook</a>
                 </p>
               </li>
@@ -251,7 +268,10 @@
     </article>
   </main>
   <footer class="footbar">
-    <span>© <span data-year>2026</span> Yuri Shiroiva</span>
+    <div class="credit-signature">
+      <span>© <span data-year>2026</span> Yuri Shiroiva</span>
+      <p>Data Scientist, AI Engineer, LLMs and agents, Machine Learning, Deep Learning, Time Series, CAN bus and ISOBUS</p>
+    </div>
     <!-- lang --><nav class="lang" aria-label="Language"><a href="../../projetos/home-credit.html" hreflang="pt-BR" lang="pt-BR">PT</a><span aria-hidden="true">/</span><span aria-current="true">EN</span></nav><!-- /lang -->
     <a href="#top">Back to top ↑</a>
   </footer>

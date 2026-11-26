@@ -38,7 +38,8 @@ function updateCreditChart() {
   ));
 }
 
-const resultsUrl = new URL('../assets/projects/home-credit/results.json', document.currentScript.src);
+const scriptUrl = document.currentScript.src;
+const resultsUrl = new URL('../assets/projects/home-credit/results.json', scriptUrl);
 const english = document.documentElement.lang.startsWith('en');
 const translate = (pt, en) => english ? en : pt;
 const number = new Intl.NumberFormat(document.documentElement.lang);
@@ -111,13 +112,13 @@ function plot(title, xLabel, yLabel, series, options = {}) {
   for (const fraction of [0, .25, .5, .75, 1]) {
     const value = yMin + fraction * (yMax - yMin);
     const yPos = y(value);
-    const xPos = x(fraction * xMax);
     svg.append(
       svgNode('path', { d: `M${left} ${yPos}H${right}`, stroke: '#d5d9d8', fill: 'none' }),
       svgNode('text', { x: 57, y: yPos + 4, 'text-anchor': 'end' }, yPercent || options.yMax == null ? percent(value) : number.format(Number(value.toFixed(3)))),
-      svgNode('text', { x: xPos, y: 221, 'text-anchor': 'middle' }, percent(fraction * xMax)),
     );
   }
+  const ticks = options.xTicks ?? [0, .25, .5, .75, 1].map((value) => [value * xMax, percent(value * xMax)]);
+  ticks.forEach(([value, label]) => svg.append(svgNode('text', { x: x(value), y: 221, 'text-anchor': 'middle' }, label)));
   svg.append(
     svgNode('text', { x: 248, y: 246, 'text-anchor': 'middle' }, xLabel),
     svgNode('text', { x: 13, y: 114, transform: 'rotate(-90 13 114)', 'text-anchor': 'middle' }, yLabel),
@@ -134,10 +135,10 @@ function plot(title, xLabel, yLabel, series, options = {}) {
         height: Math.abs(y(value) - baseline), fill: color,
       })));
     } else {
-      svg.append(svgNode('polyline', {
-        points: points.map(([a, b]) => `${x(a)},${y(b)}`).join(' '),
-        stroke: color, 'stroke-width': 2.4, 'stroke-dasharray': dash, fill: 'none',
-      }));
+      const stroke = { stroke: color, 'stroke-width': 2.4, 'stroke-dasharray': dash, fill: 'none' };
+      svg.append(options.line
+        ? svgNode('path', { ...stroke, class: 'credit-data-series', d: options.line(([a]) => x(a), ([, b]) => y(b))(points) })
+        : svgNode('polyline', { ...stroke, points: points.map(([a, b]) => `${x(a)},${y(b)}`).join(' ') }));
     }
     const key = node('li', null);
     key.append(node('span', null, {
@@ -196,10 +197,23 @@ function renderFeatures(run) {
   };
   host.append(table(translate('Comparação OOF da V2', 'V2 OOF comparison'),
     [translate('Conjunto de atributos', 'Feature set'), 'ROC-AUC', translate('Atributos', 'Features')],
-    run.experiments.map(([name, roc, features]) => [names[name] ?? name, metric(roc), number.format(features)])));
+    run.experiments.map(([name, roc, features]) => {
+      const score = node('span', metric(roc), { class: 'credit-bar-cell' });
+      score.append(node('meter', null, { min: 0, max: 1, value: roc, 'aria-hidden': 'true' }));
+      return [names[name] ?? name, score, number.format(features)];
+    })));
 }
 
-function renderComparison(run) {
+function loadCreditLine() {
+  return import(new URL('vendor/d3-shape/src/line.js', scriptUrl)).then((module) => module.default).catch(() => null);
+}
+
+async function renderComparison(run) {
+  if (!Array.isArray(run.models) || run.models.length !== 5 || !run.models.every(
+    ({ roc, pr, rocAuc, averagePrecision }) => validCurve(roc) && validCurve(pr)
+      && [rocAuc, averagePrecision].every(unitValue),
+  )) throw new Error('Invalid V3 curves or metrics');
+  const line = await loadCreditLine();
   const fields = ['rocAuc', 'averagePrecision', 'brier'];
   const best = [Math.max, Math.max, Math.min].map((choose, index) =>
     choose(...run.models.map((model) => model[fields[index]])));
@@ -224,15 +238,16 @@ function renderComparison(run) {
   const pair = node('div', null, { class: 'credit-chart-pair' });
   const render = () => {
     const model = run.models.find(({ name }) => name === control.select.value);
-    stats.textContent = `ROC-AUC ${metric(model.rocAuc)} · Average Precision ${metric(model.averagePrecision)}`;
+    stats.textContent = `ROC-AUC ${metric(model.rocAuc)} · Average Precision ${metric(model.averagePrecision)}`
+      + (model.brier == null ? '' : ` · Brier Score ${metric(model.brier)}`);
     pair.replaceChildren(
-      plot(translate('Figura 2. Curva ROC', 'Figure 2. ROC curve'), translate('Taxa de falsos positivos', 'False-positive rate'), 'Recall', [
+      plot(translate('Figura 2. Quanto recall ganhamos com mais falsos positivos?', 'Figure 2. How much recall do more false positives buy?'), translate('Taxa de falsos positivos', 'False-positive rate'), 'Recall', [
         { name: model.name, points: model.roc }, { name: base, points: [[0, 0], [1, 1]], reference: true },
-      ], { inspect: true, note: translate('V3 · Holdout. A diagonal indica uma ordenação aleatória.', 'V3 · Holdout. The diagonal indicates random ranking.') }),
-      plot(translate('Figura 3. Curva de precisão e recall', 'Figure 3. Precision–recall curve'), 'Recall', translate('Precisão', 'Precision'), [
+      ], { line, inspect: true, note: translate('V3 · ROC no holdout. A diagonal indica uma ordenação aleatória.', 'V3 · Holdout ROC. The diagonal indicates random ranking.') }),
+      plot(translate('Figura 3. Quanto de precisão mantemos ao aumentar o recall?', 'Figure 3. How much precision remains as recall rises?'), 'Recall', translate('Precisão', 'Precision'), [
         { name: model.name, points: model.pr },
         { name: `${base} · ${percent(run.prevalence)}`, points: [[0, run.prevalence], [1, run.prevalence]], reference: true },
-      ], { inspect: true, note: translate('V3 · Holdout. A referência é a prevalência da classe positiva.', 'V3 · Holdout. Positive-class prevalence is the reference.') }),
+      ], { line, inspect: true, note: translate('V3 · Precision–Recall no holdout. A referência é a prevalência positiva.', 'V3 · Holdout precision–recall. Positive-class prevalence is the reference.') }),
     );
   };
   control.select.addEventListener('change', render);
@@ -248,34 +263,50 @@ function renderComparison(run) {
 }
 
 function renderCalibration(run) {
-  const methods = { isotonic: translate('isotônica', 'isotonic'), sigmoid: translate('sigmoide', 'sigmoid') };
-  const method = methods[run.method] ? ` (${methods[run.method]})` : '';
+  if (!Array.isArray(run.variants) || !run.variants.some(({ key }) => key === 'raw') || !run.variants.every(
+    ({ curve, brier, logLoss }) => validCurve(curve) && unitValue(brier) && Number.isFinite(logLoss) && logLoss >= 0,
+  )) throw new Error('Invalid V4 calibration curves or metrics');
+  const names = {
+    raw: translate('Blend sem calibração', 'Uncalibrated blend'),
+    sigmoid: translate('Calibração sigmoide', 'Sigmoid calibration'),
+    isotonic: translate('Calibração isotônica', 'Isotonic calibration'),
+    calibrated: translate('Blend calibrado', 'Calibrated blend'),
+  };
   const variants = run.variants.map((variant) => ({
-    ...variant, name: variant.key === 'raw' ? translate('Blend bruto', 'Raw blend') : translate('Blend calibrado', 'Calibrated blend') + method,
+    ...variant, key: variant.key === 'calibrated' ? run.method ?? 'calibrated' : variant.key,
   }));
+  const options = ['raw', 'sigmoid', 'isotonic'];
+  if (variants.some(({ key }) => key === 'calibrated')) options.push('calibrated');
   const host = document.querySelector('[data-result="calibration"]');
-  const controls = choice(translate('Previsões', 'Predictions'), variants.map(({ key, name }) => [key, name]));
+  const controls = choice(translate('Previsões', 'Predictions'), options.map((key) => [key, names[key]]));
   const limit = Math.max(.2, Math.ceil(Math.max(...variants.flatMap(({ curve }) => curve.flat())) * 5) / 5);
   const stats = node('p', null, { class: 'credit-measure', 'aria-live': 'polite' });
   const figureHost = node('div', null, { class: 'credit-calibration-figure' });
   const render = () => {
-    const { name, curve, brier, logLoss } = variants.find(({ key }) => key === controls.select.value);
+    const key = controls.select.value;
+    const result = variants.find((variant) => variant.key === key);
+    if (!result) {
+      stats.textContent = '';
+      figureHost.replaceChildren(node('p', translate(
+        'Falta a exportação desta variante para o mesmo holdout (v4_holdout_calibration_variants.csv).',
+        'This variant still needs an export for the same holdout (v4_holdout_calibration_variants.csv).',
+      ), { class: 'credit-source' }));
+      return;
+    }
+    const name = names[key];
+    const { curve, brier, logLoss } = result;
     stats.textContent = `Brier Score ${metric(brier)} · Log Loss ${metric(logLoss)}`;
     const chart = plot(translate('Figura 4. A frequência observada acompanha a probabilidade prevista?', 'Figure 4. Does observed frequency track predicted probability?'),
       translate('Probabilidade média', 'Mean probability'), translate('Frequência observada', 'Observed frequency'),
       [{ name, points: curve }, { name: translate('Calibração ideal', 'Ideal calibration'), points: [[0, 0], [limit, limit]], reference: true }],
       { xMax: limit, yMax: limit, yPercent: true, inspect: true,
-        note: translate('Fonte: v4_holdout_calibrated_predictions.csv. Até dez grupos por quantis de score. A escala é comum às duas variantes.', 'Source: v4_holdout_calibrated_predictions.csv. Up to ten score quantile bins. Both variants share the same scale.') });
+        note: translate('V4 · Mesmo holdout e escala para todos os métodos. Até dez grupos por quantis de score.', 'V4 · Same holdout and scale for all methods. Up to ten score quantile bins.') });
     figureHost.replaceChildren(chart, disclosure(translate('Ver valores por faixa', 'View values by bin'), table(name,
       [translate('Faixa', 'Bin'), translate('Probabilidade média', 'Mean probability'), translate('Frequência observada', 'Observed frequency')],
       curve.map(([predicted, observed], index) => [index + 1, percent(predicted), percent(observed)]))));
   };
   controls.select.addEventListener('change', render);
   host.append(controls.wrapper, stats, figureHost);
-  if (run.method === 'isotonic') host.append(node('p', translate(
-    'A sigmoide foi candidata no desenvolvimento; o export do holdout contém o blend bruto e a variante isotônica selecionada.',
-    'Sigmoid was a development candidate; the holdout export contains the raw blend and the selected isotonic variant.',
-  ), { class: 'credit-source' }));
   render();
   const shap = document.querySelector('[data-result="shap"]');
   const feature = choice(translate('Variável', 'Feature'), run.shap.map(([name]) => [name, name]));
@@ -405,24 +436,30 @@ function hidePending(panels) {
   panels.forEach((panel) => { document.querySelector(`[data-empty="${panel}"]`).hidden = true; });
 }
 
+const unitValue = (value) => Number.isFinite(value) && value >= 0 && value <= 1;
+const validCurve = (points) => Array.isArray(points) && points.length > 0
+  && points.every((point) => Array.isArray(point) && point.length === 2 && point.every(unitValue));
+
 async function loadResults() {
   if (resultsUrl.protocol === 'file:') return;
   try {
     const response = await fetch(resultsUrl);
     if (!response.ok) return;
     const data = await response.json();
-    if (data.schemaVersion !== 1) return;
+    if (data?.schemaVersion !== 1) return;
     const panels = [
       ['v1', renderBaseline], ['v2', renderFeatures], ['v3', renderComparison],
-      ['v4', renderCalibration], ['v5', renderMonitoring],
+      ['v4', renderCalibration], ['v4_1', renderIndependentV41], ['v5', renderMonitoring],
     ];
     for (const [key, render] of panels) {
       if (data[key]) {
-        try { render(data[key]); }
+        try { await render(data[key]); }
         catch (error) { console.warn('Invalid Home Credit results:', key, error); }
       }
     }
-    if (data.v4?.decision?.scoreBins) stabilityExplorer(data.v4.decision.scoreBins, data.v5);
+    if (data.v4?.decision?.scoreBins || data.v5?.bins) {
+      await stabilityExplorer(data.v4?.decision?.scoreBins, data.v5);
+    }
   } catch {
     // The static page already provides the pending state.
   }

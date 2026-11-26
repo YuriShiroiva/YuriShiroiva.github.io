@@ -682,3 +682,29 @@ TR.update({
 })
 
 TR.update({"Ver as métricas dos cinco modelos": "View metrics for all five models"})
+
+TR.update({
+    "Solicitações e históricos → atributos por solicitação → validação cruzada e holdout → calibração → decisão → estabilidade.": "Applications and histories → application-level features → cross-validation and holdout → calibration → decision → stability.",
+    "Baseline e validação": "Baseline and validation",
+    "LightGBM e métricas de discriminação por fold estratificado.": "LightGBM and discrimination metrics by stratified fold.",
+    "Atributos relacionais": "Relational features",
+    "Agregações do histórico de crédito e comparação fora do fold.": "Credit-history aggregates and out-of-fold comparison.",
+    "Ensembles": "Ensembles",
+    "Comparação de boosting, blending e stacking no mesmo holdout.": "Comparison of boosting, blending, and stacking on a common holdout.",
+    "Explicabilidade e calibração": "Explainability and calibration",
+    "SHAP do LightGBM, confiabilidade probabilística e limiares.": "LightGBM SHAP, probability reliability, and thresholds.",
+    "Estabilidade e segmentos": "Stability and segments",
+    "PSI, desempenho por faixa etária e incerteza por bootstrap.": "PSI, performance by age group, and bootstrap uncertainty.",
+    "Cientista de dados, Engenheiro de IA, LLMs e agentes, Machine Learning, Deep Learning, Séries temporais, CAN bus e ISOBUS": "Data Scientist, AI Engineer, LLMs and agents, Machine Learning, Deep Learning, Time Series, CAN bus and ISOBUS",
+})
+
+TR.update({
+    "V4.1 · Um experimento independente com LightGBM": "V4.1 · An independent LightGBM experiment",
+    "A V4.1 usa a média das previsões de três modelos LightGBM ajustados em validação cruzada. A execução usou 125 atributos, semente 42 e 61.503 observações de holdout. O blend da V4 original permanece acima, com seu próprio protocolo e resultado.": "V4.1 averages predictions from three LightGBM models fitted in cross-validation. The run used 125 features, seed 42, and 61,503 holdout observations. The original V4 blend remains above with its own protocol and results.",
+    "Resultados da calibração V4.1 indisponíveis.": "V4.1 calibration results unavailable.",
+    "No holdout da V4.1, as probabilidades originais tiveram o menor Brier Score e o menor Log Loss. A calibração isotônica ficou próxima dessas métricas e a sigmoide aumentou o erro nas duas.": "On the V4.1 holdout, the original probabilities had the lowest Brier score and log loss. Isotonic calibration stayed close on both metrics, and sigmoid calibration increased both errors.",
+    "Quais contribuições movem o score do LightGBM explicativo V4.1?": "Which contributions move the explanatory V4.1 LightGBM score?",
+    "O SHAP explica um LightGBM separado, ajustado em todo o desenvolvimento, em uma amostra de 300 observações. Os valores descrevem contribuições do modelo, sem interpretação causal. O eixo segue a escala de saída do explainer; o pacote não documenta a unidade exata.": "SHAP explains a separate LightGBM fitted on the entire development set, using a sample of 300 observations. The values describe model contributions without a causal interpretation. The axis uses the explainer output scale; the export does not document the exact unit.",
+    "Agregados SHAP da V4.1 indisponíveis.": "V4.1 SHAP aggregates unavailable.",
+    "Fonte: v4_1_shap_individual.csv e v4_1_shap_feature_importance.csv. As contagens de valores ausentes são exibidas separadamente. A distribuição inclui suas contribuições quando calculadas pelo explainer.": "Source: v4_1_shap_individual.csv and v4_1_shap_feature_importance.csv. Missing feature values are counted separately. Their contributions remain in the distribution when calculated by the explainer.",
+})

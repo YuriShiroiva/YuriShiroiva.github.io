@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = readFileSync(path.join(__dirname, '../js/home-credit-explorers.js'), 'utf8');
-const { decisionSummary, scoreBars } = vm.runInNewContext(source + '\n({decisionSummary, scoreBars});');
+const { decisionSummary, scoreBars, referenceScoreBins } = vm.runInNewContext(source + '\n({decisionSummary, scoreBars, referenceScoreBins});');
 const { v4 } = JSON.parse(readFileSync(path.join(__dirname, '../assets/projects/home-credit/results.json'), 'utf8'));
 
 test('frozen holdout metrics use the positive class and the configured costs', () => {
@@ -45,4 +45,14 @@ test('score bins conserve class counts and reproduce threshold decisions', () =>
   const grouped = scoreBars(scoreBins.edges, scoreBins.development[0], 5);
   assert.equal(grouped.length, 20);
   assert.equal(sum(grouped.map(([, , count]) => count)), 19860);
+});
+
+test('stability cutoffs use only reference counts and conserve both populations', () => {
+  const bins = v4.decision.scoreBins;
+  const first = referenceScoreBins(bins);
+  const altered = referenceScoreBins({ ...bins, holdout: bins.holdout.map((counts) => counts.slice().reverse()) });
+  assert.deepEqual(first.cuts, altered.cuts);
+  assert.ok(first.cuts.every((cut, i) => i === 0 || cut > first.cuts[i - 1]));
+  assert.equal(first.counts.reduce((n, row) => n + row[0], 0), 246008);
+  assert.equal(first.counts.reduce((n, row) => n + row[1], 0), 61503);
 });
