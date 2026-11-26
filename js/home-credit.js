@@ -18,21 +18,25 @@ function updateCreditChart() {
   const falseCost = Number(falseInput.value);
   const flagLoss = (1 - probability) * falseCost;
   const passLoss = probability * missedCost;
-  const maxLoss = Math.max(flagLoss, passLoss);
+  const threshold = falseCost / (falseCost + missedCost);
 
   creditChart.querySelector('[data-credit-probability-value]').textContent = thresholdFormat.format(probability);
   creditChart.querySelector('[data-credit-missed-value]').textContent = missedCost;
   creditChart.querySelector('[data-credit-false-value]').textContent = falseCost;
   creditChart.querySelector('[data-credit-flag-value]').textContent = costFormat.format(flagLoss);
   creditChart.querySelector('[data-credit-pass-value]').textContent = costFormat.format(passLoss);
-  creditChart.querySelector('[data-credit-threshold]').textContent = thresholdFormat.format(falseCost / (falseCost + missedCost));
-  creditChart.querySelector('[data-credit-flag]').style.width = (100 * flagLoss / maxLoss) + '%';
-  creditChart.querySelector('[data-credit-pass]').style.width = (100 * passLoss / maxLoss) + '%';
+  creditChart.querySelector('[data-credit-threshold]').textContent = thresholdFormat.format(threshold);
+  creditChart.querySelector('[data-theory-plot]').replaceChildren(plot(
+    translate('Perda esperada por solicitação', 'Expected loss per application'),
+    translate('Probabilidade de dificuldade', 'Probability of repayment difficulty'),
+    translate('Perda (unidades de custo)', 'Loss (cost units)'),
+    [
+      { name: translate('Sinalizar risco', 'Flag for review'), points: [[0, falseCost], [1, 0]] },
+      { name: translate('Seguir sem alerta', 'Proceed without a flag'), points: [[0, 0], [1, missedCost]] },
+    ],
+    { yMax: Math.max(falseCost, missedCost), marker: [probability, flagLoss], alternateMarker: [probability, passLoss] },
+  ));
 }
-
-creditControls.addEventListener('input', updateCreditChart);
-updateCreditChart();
-creditControls.hidden = false;
 
 const resultsUrl = new URL('../assets/projects/home-credit/results.json', document.currentScript.src);
 const english = document.documentElement.lang.startsWith('en');
@@ -43,7 +47,7 @@ const decimal = new Intl.NumberFormat(document.documentElement.lang, {
 });
 const percent = (value) => value == null ? '—' : thresholdFormat.format(value);
 const metric = (value) => value == null ? '—' : decimal.format(value);
-const palette = ['#5535a1', '#087365', '#a44422', '#175f99', '#923979'];
+const palette = ['#285c74', '#9a542d', '#3d7261', '#64497c', '#62693b'];
 const dashStyles = ['', '6 3', '2 3', '9 3 2 3', '12 4'];
 
 function node(tag, text, attrs = {}) {
@@ -93,7 +97,8 @@ function barTable(title, heading, records) {
   }));
 }
 
-function plot(title, xLabel, yLabel, series, yMax = 1, marker = null) {
+function plot(title, xLabel, yLabel, series, options = {}) {
+  const { yMax = 1, marker, alternateMarker, note } = options;
   const figure = node('figure', null, { class: 'credit-plot' });
   figure.append(node('figcaption', title));
   const svg = svgNode('svg', {
@@ -105,8 +110,8 @@ function plot(title, xLabel, yLabel, series, yMax = 1, marker = null) {
     const yPos = y(fraction * yMax);
     const xPos = x(fraction);
     svg.append(
-      svgNode('path', { d: `M64 ${yPos}H432 M${xPos} 22V204`, stroke: '#e4dfed', fill: 'none' }),
-      svgNode('text', { x: 57, y: yPos + 4, 'text-anchor': 'end' }, number.format(Number((fraction * yMax).toFixed(3)))),
+      svgNode('path', { d: `M64 ${yPos}H432 M${xPos} 22V204`, stroke: '#d5d9d8', fill: 'none' }),
+      svgNode('text', { x: 57, y: yPos + 4, 'text-anchor': 'end' }, options.yMax == null ? percent(fraction) : number.format(Number((fraction * yMax).toFixed(3)))),
       svgNode('text', { x: xPos, y: 221, 'text-anchor': 'middle' }, percent(fraction)),
     );
   }
@@ -116,7 +121,7 @@ function plot(title, xLabel, yLabel, series, yMax = 1, marker = null) {
   );
   const legend = node('ul', null, { class: 'credit-keys' });
   series.forEach(({ name, points, reference }, index) => {
-    const color = reference ? '#6a6178' : palette[index % palette.length];
+    const color = reference ? '#60676b' : palette[index % palette.length];
     const dash = reference ? '4 5' : dashStyles[index % dashStyles.length];
     svg.append(svgNode('polyline', {
       points: points.map(([a, b]) => `${x(a)},${y(b)}`).join(' '),
@@ -129,7 +134,9 @@ function plot(title, xLabel, yLabel, series, yMax = 1, marker = null) {
     legend.append(key);
   });
   if (marker) svg.append(svgNode('circle', { cx: x(marker[0]), cy: y(marker[1]), r: 4, fill: palette[0] }));
+  if (alternateMarker) svg.append(svgNode('circle', { cx: x(alternateMarker[0]), cy: y(alternateMarker[1]), r: 4, fill: palette[1] }));
   figure.append(svg, legend);
+  if (note) figure.append(node('p', note, { class: 'credit-source' }));
   return figure;
 }
 
@@ -159,15 +166,14 @@ function runLabel(run) {
 }
 
 function renderBaseline(run) {
-  const host = document.querySelector('[data-notebook-state="1"]').closest('li');
+  const host = document.querySelector('[data-result="baseline"]');
   host.append(table(translate('Validação estratificada da V1', 'V1 stratified validation'),
     ['Fold', 'ROC-AUC', 'Average Precision'],
     run.folds.map(([fold, roc, ap]) => [number.format(fold), metric(roc), metric(ap)])));
-  showEvidence(1, run, []);
 }
 
 function renderFeatures(run) {
-  const host = document.querySelector('[data-notebook-state="2"]').closest('li');
+  const host = document.querySelector('[data-result="features"]');
   const names = {
     application_baseline: translate('Apenas solicitação', 'Application only'),
     application_plus_history: translate('Solicitação e históricos', 'Application and history'),
@@ -175,7 +181,6 @@ function renderFeatures(run) {
   host.append(table(translate('Comparação OOF da V2', 'V2 OOF comparison'),
     [translate('Conjunto de atributos', 'Feature set'), 'ROC-AUC', translate('Atributos', 'Features')],
     run.experiments.map(([name, roc, features]) => [names[name] ?? name, metric(roc), number.format(features)])));
-  showEvidence(2, run, []);
 }
 
 function renderComparison(run) {
@@ -198,31 +203,21 @@ function renderComparison(run) {
   });
   const base = translate('Referência', 'Reference');
   const curves = document.querySelector('[data-result="roc"]');
-  curves.append(node('p', runLabel(run)), plot('ROC Curve', 'FPR', 'Recall', [
+  curves.append(plot(translate('Figura 2. Quantos positivos o ranking recupera por taxa de falsos positivos?', 'Figure 2. How many positives does the ranking recover at each false-positive rate?'), translate('Taxa de falsos positivos', 'False-positive rate'), 'Recall', [
     ...run.models.map(({ name, roc }) => ({ name, points: roc })),
     { name: base, points: [[0, 0], [1, 1]], reference: true },
-  ]), plot('Precision–Recall Curve', 'Recall', 'Precision', [
+  ], { note: translate('Fonte: v3_holdout_predictions.csv. A diagonal é a referência de ordenação aleatória.', 'Source: v3_holdout_predictions.csv. The diagonal is the random-ranking reference.') }),
+  plot(translate('Figura 3. Como a precisão muda à medida que recuperamos mais positivos?', 'Figure 3. How does precision change as we recover more positives?'), 'Recall', translate('Precisão', 'Precision'), [
     ...run.models.map(({ name, pr }) => ({ name, points: pr })),
     { name: `${base} · ${percent(run.prevalence)}`, points: [[0, run.prevalence], [1, run.prevalence]], reference: true },
-  ]), metricComparison(run.models));
+  ], { note: translate('Fonte: v3_holdout_predictions.csv. A linha horizontal marca a prevalência positiva no holdout.', 'Source: v3_holdout_predictions.csv. The horizontal line marks holdout positive prevalence.') }));
   tableBody.replaceChildren(fragment);
   const meta = document.querySelector('[data-performance-meta]');
   meta.textContent = meta.textContent.replace(
     translate(' Tamanho observado pendente.', ' Observed sample size pending.'),
     ` ${runLabel(run)} · ${translate('prevalência', 'prevalence')} ${percent(run.prevalence)}.`,
   );
-  showEvidence(3, run, ['models', 'roc']);
-}
-
-function metricComparison(models) {
-  const valueWithBar = (value) => {
-    const label = node('span', metric(value), { class: 'credit-bar-cell' });
-    label.append(node('meter', null, { min: 0, max: 1, value, 'aria-hidden': 'true' }));
-    return label;
-  };
-  return table(translate('Discriminação por modelo', 'Discrimination by model'),
-    [translate('Modelo', 'Model'), 'ROC-AUC', 'Average Precision'],
-    models.map(({ name, rocAuc, averagePrecision }) => [name, valueWithBar(rocAuc), valueWithBar(averagePrecision)]));
+  hidePending(['models', 'roc']);
 }
 
 function renderCalibration(run) {
@@ -233,9 +228,10 @@ function renderCalibration(run) {
   }));
   const host = document.querySelector('[data-result="calibration"]');
   host.append(node('p', runLabel(run)), plot(
-    'Calibration Curve', translate('Probabilidade média', 'Mean probability'), translate('Frequência observada', 'Observed frequency'),
+    translate('Figura 4. A frequência observada acompanha a probabilidade prevista?', 'Figure 4. Does observed frequency track predicted probability?'), translate('Probabilidade média', 'Mean probability'), translate('Frequência observada', 'Observed frequency'),
     [...variants.map(({ name, curve }) => ({ name, points: curve })),
       { name: translate('Calibração ideal', 'Ideal calibration'), points: [[0, 0], [1, 1]], reference: true }],
+    { note: translate('Fonte: v4_holdout_calibrated_predictions.csv. Até dez grupos por quantis de score em cada variante.', 'Source: v4_holdout_calibrated_predictions.csv. Up to ten score quantile bins per variant.') },
   ), table(translate('Métricas no holdout da V4', 'V4 holdout metrics'),
     [translate('Variante', 'Variant'), 'ROC-AUC', 'Average Precision', 'Brier Score', 'Log Loss'],
     variants.map(({ name, rocAuc, averagePrecision, brier, logLoss }) =>
@@ -258,7 +254,7 @@ function renderCalibration(run) {
     shap.append(node('p', translate('Waterfall opcional, aguardando um exemplo publicável.', 'Optional waterfall awaiting a publishable example.'), { class: 'credit-empty' }));
   }
   renderDecision(run);
-  showEvidence(4, run, ['shap', 'calibration', 'decision']);
+  hidePending(['shap', 'calibration', 'decision']);
 }
 
 function renderMonitoring(run) {
@@ -286,7 +282,7 @@ function renderMonitoring(run) {
   if (!run.charts?.includes('population_distributions.png')) {
     host.append(node('p', translate('Distribuições por população pendentes de exportação.', 'Population distributions awaiting export.'), { class: 'credit-empty' }));
   }
-  showEvidence(5, run, ['monitoring']);
+  hidePending(['monitoring']);
 }
 
 function decisionSummary(row, falseCost, missedCost) {
@@ -352,10 +348,11 @@ function renderDecision(run) {
     status.textContent = `${translate('Menor custo na grade de desenvolvimento', 'Lowest cost on development grid')}: ${percent(optimum.threshold)} · ${metric(optimum.cost)}`;
     const points = summaries.map(({ threshold: value, cost }) => [value, cost]);
     dynamic.replaceChildren(...decisionTables(current, translate('Matriz no desenvolvimento', 'Development confusion matrix')), plot(
-      translate('Custo por limiar no desenvolvimento', 'Cost by threshold on development'),
+      translate('Figura 6. Como o custo varia com o limiar no desenvolvimento?', 'Figure 6. How does cost vary by threshold on development data?'),
       translate('Limiar', 'Threshold'), translate('Custo por solicitação', 'Cost per application'),
       [{ name: translate('Desenvolvimento', 'Development'), points }],
-      Math.max(...summaries.map(({ cost }) => cost), .001), [current.threshold, current.cost],
+      { yMax: Math.max(...summaries.map(({ cost }) => cost), .001), marker: [current.threshold, current.cost],
+        note: translate('Fonte: v4_threshold_development.csv. Custo hipotético em unidades por solicitação.', 'Source: v4_threshold_development.csv. Hypothetical cost in units per application.') },
     ));
   };
   controls.addEventListener('input', render);
@@ -366,9 +363,7 @@ function renderDecision(run) {
     ...decisionTables(decisionSummary(holdout, 1, 10), translate('Matriz no holdout independente', 'Independent holdout confusion matrix')));
 }
 
-function showEvidence(version, run, panels) {
-  const notebookState = document.querySelector(`[data-notebook-state="${version}"]`);
-  notebookState.textContent = `${translate('Resultados importados', 'Imported results')} · ${runLabel(run)}`;
+function hidePending(panels) {
   panels.forEach((panel) => { document.querySelector(`[data-empty="${panel}"]`).hidden = true; });
 }
 
@@ -394,4 +389,37 @@ async function loadResults() {
   }
 }
 
-loadResults();
+function setupContents() {
+  const links = Array.from(document.querySelectorAll('.credit-toc a'));
+  const sections = links.map((link) => document.querySelector(link.hash));
+  let current = -1;
+  let scheduled = false;
+  const update = () => {
+    scheduled = false;
+    const line = Math.min(innerHeight * .35, 250);
+    const next = sections.findLastIndex((section) => section.getBoundingClientRect().top <= line);
+    if (next === current) return;
+    links[current]?.removeAttribute('aria-current');
+    links[next]?.setAttribute('aria-current', 'location');
+    current = next;
+  };
+  const schedule = () => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(update);
+  };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  document.querySelector('.credit-toc').addEventListener('click', (event) => {
+    const anchor = event.target.closest('a');
+    if (anchor) history.pushState(null, '', anchor.hash);
+  });
+  update();
+  return schedule;
+}
+
+creditControls.addEventListener('input', updateCreditChart);
+updateCreditChart();
+creditControls.hidden = false;
+const refreshContents = setupContents();
+loadResults().then(refreshContents);

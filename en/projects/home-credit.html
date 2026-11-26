@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Home Credit Default Risk — Credit Risk Intelligence | Yuri Shiroiva</title>
-  <meta name="description" content="Imbalanced classification, calibration and credit risk monitoring in five Python notebooks.">
-  <meta name="theme-color" content="#f2f2f0">
+  <title>Can we predict repayment difficulties? | Yuri Shiroiva</title>
+  <meta name="description" content="An investigation into classification, calibration, and credit risk decisions using Home Credit data.">
+  <meta name="theme-color" content="#f8f7f4">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Home Credit Default Risk — Credit Risk Intelligence">
-  <meta property="og:description" content="Imbalanced classification, calibration and credit risk monitoring in five Python notebooks.">
+  <meta property="og:title" content="Can we predict repayment difficulties?">
+  <meta property="og:description" content="An investigation into classification, calibration, and credit risk decisions using Home Credit data.">
   <link rel="canonical" href="https://yurishiroiva.github.io/en/projects/home-credit.html">
   <link rel="alternate" hreflang="pt-BR" href="https://yurishiroiva.github.io/projetos/home-credit.html">
   <link rel="alternate" hreflang="en" href="https://yurishiroiva.github.io/en/projects/home-credit.html">
@@ -22,289 +22,228 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/style.css?v=20261010a">
-  <link rel="stylesheet" href="../../css/home-credit.css?v=2">
-  <script src="../../js/home-credit.js?v=2" defer></script>
+  <link rel="stylesheet" href="../../css/home-credit.css?v=3">
+  <script src="../../js/home-credit.js?v=3" defer></script>
 </head>
-<body class="case credit-case">
-
-  <header class="topbar">
-    <div class="topbar__item">
-      <p>Curitiba, Brazil</p>
-      <p class="topbar__muted">Data Science · AI · Python</p>
-    </div>
-    <div class="topbar__item hide-sm">
-      <p>Education</p>
-      <p class="topbar__muted">Applied AI · PUCPR</p>
-    </div>
-    <!-- lang --><nav class="lang topbar__item" aria-label="Language"><a href="../../projetos/home-credit.html" hreflang="pt-BR" lang="pt-BR">PT</a><span aria-hidden="true">/</span><span aria-current="true">EN</span></nav><!-- /lang -->
-  </header>
-  <a class="topbar__cta magnetic" href="../index.html#contact"><span class="roll"><span data-text="Let's talk">Let's talk</span></span></a>
+<body class="credit-case">
 
   <a class="credit-skip" href="#estudo">Skip to the case study</a>
+  <header class="credit-masthead" id="top">
+    <a href="../index.html#projects">← Portfolio</a>
+    <!-- lang --><nav class="lang" aria-label="Language"><a href="../../projetos/home-credit.html" hreflang="pt-BR" lang="pt-BR">PT</a><span aria-hidden="true">/</span><span aria-current="true">EN</span></nav><!-- /lang -->
+  </header>
   <main id="estudo">
-    <section class="case-hero credit-hero" id="top">
-      <a class="back-link" href="../index.html#projects">All projects</a>
-      <p class="label">Machine learning for credit risk</p>
-      <h1 class="case-title" lang="en">Home Credit Default Risk — Credit Risk Intelligence</h1>
-      <p class="case-lead">Imbalanced classification, calibration and credit risk monitoring in five Python notebooks.</p>
-      <dl class="case-meta">
-        <div><dt>Role</dt><dd>Author</dd></div>
-        <div><dt>Context</dt><dd>Kaggle</dd></div>
-        <div><dt>Stack</dt><dd>Python · LightGBM · XGBoost · CatBoost · SHAP</dd></div>
-      </dl>
-      <div class="credit-overview">
-        <div><strong>307,511</strong><span>Labeled applications in the dataset</span></div>
-        <div><strong>8.07%</strong><span>Positive class in the dataset</span></div>
-        <div><strong>5</strong><span>Methods in the comparative protocol</span></div>
-      </div>
-      <nav class="credit-nav" aria-label="On this page">
-        <a href="#base">Training data</a>
-        <a href="#arquitetura">Architecture</a>
-        <a href="#resultados">Performance</a>
-        <a href="#diagnosticos">Diagnostics</a>
-        <a href="#decisao">Decision simulator</a>
-        <a href="#notebooks">Notebooks</a>
-      </nav>
-    </section>
-    <section class="case-section">
-      <h2 class="label">The question</h2>
-      <div class="case-body"><p class="case-big">What changes when a risk ranking becomes a credit decision?</p>
-        <p>The study starts from the Home Credit Default Risk competition. Each row represents one credit application. The study combines application data with credit history to investigate three questions: who ranks higher in risk, how reliable the estimated probability is, and what errors arise at a decision threshold.</p></div>
-    </section>
-
-    <section class="case-section" id="base">
-      <h2 class="label">Training data</h2>
-      <div class="case-body">
-        <p class="case-big">Only 8.07% of applications were labeled as having repayment difficulties.</p>
-        <figure class="credit-chart">
-          <figcaption>TARGET distribution across 307,511 applications</figcaption>
-          <div class="credit-stack" aria-hidden="true"></div>
-          <dl class="credit-legend">
-            <div><dt>No recorded repayment difficulty</dt><dd>282,686 (91.93%)</dd></div>
-            <div><dt>Recorded repayment difficulty</dt><dd>24,825 (8.07%)</dd></div>
-          </dl>
-          <small><a href="https://www.kaggle.com/competitions/home-credit-default-risk/data?select=application_train.csv">Competition data</a> · <a href="https://thesis.library.caltech.edu/13669/1/Cvitkovic_Milan_2020_Thesis.pdf">Counts in Cvitkovic’s table 4.6</a></small>
-        </figure>
-        <p>With this class imbalance, predicting the negative class for every application would yield 91.93% accuracy. The baseline uses ROC-AUC and average precision to evaluate the risk ranking.</p>
-      </div>
-    </section>
-
-    <section class="credit-section" id="arquitetura">
-      <h2>Technical architecture</h2>
-      <p>Notebook workflow. Data validation includes key, label and quality checks. The implemented monitoring compares competition samples.</p>
-      <ol class="credit-flow" lang="en">
-        <li>Home Credit Dataset</li>
-        <li>Data Validation</li>
-        <li>Feature Engineering</li>
-        <li>Model Training</li>
-        <li>Cross-Validation</li>
-        <li>Ensemble Learning</li>
-        <li>Probability Calibration</li>
-        <li>Explainability</li>
-        <li>Decision Analysis</li>
-        <li>Model Monitoring</li>
-      </ol>
-      <div class="credit-scope">
-        <p>Implemented in the notebooks: relational preparation, classification experiments, calibration and offline diagnostics.</p>
-        <p>Conceptual scope: time-cohort comparisons, outcome tracking and production decision governance.</p>
-      </div>
-    </section>
-
-    <section class="credit-section" id="resultados">
-      <h2>Model Performance — Comparative Evaluation</h2>
-      <div class="credit-panel">
-        <p class="credit-empty" data-empty="models">Awaiting execution and validation</p>
-        <p data-performance-meta>Evaluation sample: V3 stratified 20% holdout from application_train, seed 42. Observed sample size pending.</p>
-        <p>V3 uses four stratified development folds in full mode or three in FAST_MODE. Blending is a simple average and stacking uses logistic regression fitted on out-of-fold predictions. The comparison uses raw scores from the same holdout.</p>
-        <div class="credit-scroll" tabindex="0" role="region" aria-label="Comparative metrics table">
-          <table class="credit-table"><caption>Five methods on the same labeled sample</caption>
-          <thead>
-            <tr><th scope="col">Model</th><th scope="col">ROC-AUC</th><th scope="col">Average Precision</th><th scope="col">Brier Score</th>
-          </tr>
-        </thead>
-        <tbody data-result="models">
-          <tr><th scope="row">LightGBM</th><td>Pending</td><td>Pending</td><td>Pending</td>
-        </tr>
-        <tr><th scope="row">XGBoost</th><td>Pending</td><td>Pending</td><td>Pending</td>
-      </tr>
-      <tr><th scope="row">CatBoost</th><td>Pending</td><td>Pending</td><td>Pending</td>
-    </tr>
-    <tr><th scope="row">Blending</th><td>Pending</td><td>Pending</td><td>Pending</td>
-  </tr>
-  <tr><th scope="row">Stacking</th><td>Pending</td><td>Pending</td><td>Pending</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Higher ROC-AUC and average precision are better. Lower Brier score is better. Highlights mark the best point estimate in each column.</p>
-</div>
-</section>
-    <section class="credit-section" id="diagnosticos">
-      <h2>Model Diagnostics & Explainability</h2>
-      <div class="credit-grid">
-        <article class="credit-panel">
-          <h3>Model Discrimination</h3>
-          <p>ROC shows the trade-off between recall and false-positive rate. Precision?recall shows the precision cost of recovering more positives. Holdout prevalence is the reference for interpreting average precision.</p>
-          <p class="credit-empty" data-empty="roc">Waiting for ROC and precision–recall curves. Import v3_holdout_predictions.csv to generate both curves and populate the comparison table.</p>
-          <div data-result="roc">
+    <article>
+      <header class="credit-hero">
+        <p class="credit-kicker">Home Credit Default Risk</p>
+        <h1>Can we predict repayment difficulties?</h1>
+        <p class="credit-deck">An investigation into classification, calibration, and credit risk decisions using Home Credit data.</p>
+        <p class="credit-byline"><strong>Yuri Shiroiva</strong><time datetime="2026-11-26">Nov 26, 2026</time><span>8 min read</span>
+        </p>
+        <p class="credit-notebook-links"><a href="#notebooks">Methods and code</a> <a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io">GitHub</a>
+        </p>
+      </header>
+      <div class="credit-layout">
+        <aside class="credit-rail">
+          <nav aria-label="Contents" class="credit-toc">
+            <p class="credit-kicker">In this article</p>
+            <ol>
+              <li><a href="#problema"><span aria-hidden="true">01</span>The problem</a>
+              </li>
+              <li><a href="#base"><span aria-hidden="true">02</span>The data</a>
+              </li>
+              <li><a href="#baseline"><span aria-hidden="true">03</span>Baseline</a>
+              </li>
+              <li><a href="#arquitetura"><span aria-hidden="true">04</span>Credit history</a>
+              </li>
+              <li><a href="#resultados"><span aria-hidden="true">05</span>Model comparison</a>
+              </li>
+              <li><a href="#calibracao"><span aria-hidden="true">06</span>Calibration</a>
+              </li>
+              <li><a href="#decisao"><span aria-hidden="true">07</span>Decision</a>
+              </li>
+              <li><a href="#monitoramento"><span aria-hidden="true">08</span>Monitoring</a>
+              </li>
+              <li><a href="#conclusoes"><span aria-hidden="true">09</span>Conclusions</a>
+              </li>
+              <li><a href="#notebooks">Methods and code</a>
+              </li>
+            </ol>
+          </nav>
+        </aside>
+        <div class="credit-content">
+          <div class="credit-abstract">
+            <p>Credit history improved risk ranking. LightGBM had the highest holdout ROC-AUC at 0.7900. Isotonic calibration of the blend slightly reduced probability error, while the threshold selected on development data flagged 28.46% of holdout applications.</p>
           </div>
-        </article>
-        <article class="credit-panel">
-          <h3>Explainable AI</h3>
-          <p>TreeExplainer analyzes a separate LightGBM configured with 500 trees and fitted on the development set. The summary plot shows contribution direction and spread, and global importance averages |SHAP| over up to 250 holdout observations. A waterfall explains an individual prediction. These contributions reflect associations learned by the model. Causal inference would require a separate study design.</p>
-          <p class="credit-empty" data-empty="shap">Waiting for V4 SHAP importance and a summary-plot image. The optional waterfall requires a separate export.</p>
-          <div data-result="shap">
-          </div>
-        </article>
-        <article class="credit-panel">
-          <h3>Probability Calibration</h3>
-          <p>The reliability curve compares mean predicted probability with observed frequency by bin. ROC-AUC measures ranking. Brier measures squared probability error and log loss penalizes confident errors. V4 compares the raw and calibrated blend on the holdout.</p>
-          <p class="credit-empty" data-empty="calibration">Waiting for V4 calibrated predictions and holdout metrics.</p>
-          <div data-result="calibration">
-          </div>
-        </article>
-        <article class="credit-panel">
-          <h3>Data Drift & Monitoring</h3>
-          <p>PSI summarizes distribution differences between development and holdout. Investigating predictive degradation requires labeled performance metrics. V5 computes segment metrics and bootstrap intervals on the holdout. The split is random and the comparison is cross-sectional. Reference scores are out-of-fold, and evaluation scores come from holdout inference, which can also affect the distribution.</p>
-          <p class="credit-empty" data-empty="monitoring">Waiting for V5 PSI, segment metrics and bootstrap intervals. Population distributions require additional plots from the run.</p>
-          <div data-result="monitoring">
-          </div>
-        </article>
-      </div>
-    </section>
-    <section class="case-section" id="decisao">
-      <h2 class="label">Decision simulator</h2>
-      <div class="case-body">
-        <p class="case-big">What is the cost of missing a high-risk case?</p>
-        <p>Notebook 04 tests hypothetical costs of 1 for a false alert and 10 for a missed case. Change the probability and both costs to compare the expected loss of each action.</p>
-        <figure class="credit-chart" data-credit-simulator>
-          <figcaption>Expected loss per application (hypothetical scenario)</figcaption>
-          <div class="credit-controls" hidden>
-            <label><span>Probability of repayment difficulty</span> <output for="credit-probability" data-credit-probability-value>12%</output>
-              <input type="range" id="credit-probability" min="0" max="100" value="12">
-            </label>
-            <label><span>False-alert cost</span> <output for="credit-false" data-credit-false-value>1</output>
-              <input type="range" id="credit-false" min="1" max="20" value="1">
-            </label>
-            <label><span>Cost of a missed case</span> <output for="credit-missed" data-credit-missed-value>10×</output>
-              <input type="range" id="credit-missed" min="1" max="20" value="10">
-            </label>
-          </div>
-          <dl class="credit-bars">
-            <div><dt>Flag as high risk</dt><dd><span data-credit-flag-value>0.88</span><span class="credit-bar" aria-hidden="true"><span data-credit-flag style="width:73.333%"></span></span></dd></div>
-            <div><dt>Proceed without an alert</dt><dd><span data-credit-pass-value>1.20</span><span class="credit-bar" aria-hidden="true"><span data-credit-pass style="width:100%"></span></span></dd></div>
-          </dl>
-          <p class="credit-threshold"><span>Theoretical threshold for flagging risk</span> <strong data-credit-threshold>9.09%</strong></p>
-          <small>The initial example uses a probability of 12%. Both bars share the same scale within each scenario.</small>
-        </figure>
-        <p>For an estimated probability p, the expected loss of flagging is (1 − p) × 1 and the expected loss of proceeding without an alert is p × the missed-case cost. The theoretical threshold is where the two losses are equal. The notebook selects the threshold empirically on the development set and evaluates it on a holdout sample.</p>
-        <article class="credit-panel credit-decision">
-          <h3>Threshold analysis with labeled data</h3>
-          <p>V4 selects the threshold using cross-fitted calibrated development predictions. The holdout evaluates the threshold fixed on development data. Costs are hypothetical and flags indicate risk for review.</p>
-          <p class="credit-empty" data-empty="decision">Waiting for V4 aggregates. The confusion matrix and cost curve will appear after integration.</p>
-          <div data-result="decision"></div>
-        </article>
-      </div>
-    </section>
-
-
-    <section class="credit-section" id="notebooks">
-      <h2>Research & Development Pipeline</h2>
-      <p>To reproduce, import the notebooks into Kaggle, attach the competition dataset, and start with FAST_MODE where available. Run the full experiment for comparable results.</p>
-      <ol class="credit-research">
-        <li class="credit-panel">
-          <h3 lang="en">V1 — Baseline Modeling</h3>
-          <p>Establish a LightGBM baseline with application features.</p>
-          <dl>
-            <div><dt>Tools</dt><dd>Python · Pandas · LightGBM · scikit-learn</dd>
-          </div>
-          <div><dt>Skills</dt><dd>Target exploration, imbalanced classification and stratified validation.</dd>
+          <section class="credit-section" id="problema">
+            <h2>The problem</h2>
+            <p>A risk analysis needs to rank applications for review, estimate the expected frequency of repayment difficulties, and make error costs explicit. Each objective calls for different metrics.</p>
+            <p>In the training set, predicting the negative class for every application would yield 91.93% accuracy and recover zero positive cases. The first hypothesis is that application data can rank risk better than an uninformative reference.</p>
+          </section>
+          <section class="credit-section" id="base">
+            <h2>The data</h2>
+            <p>The application_train table contains 307,511 applications with a binary repayment-difficulty label. The competition also provides credit bureau records, previous contracts, installments, card activity, and balances. The current application is the unit of analysis.</p>
+            <figure class="credit-figure">
+              <figcaption>Figure 1. How many applications recorded repayment difficulty?</figcaption>
+              <div class="credit-stack" aria-hidden="true">
+              </div>
+              <dl class="credit-legend">
+                <div><dt>No recorded repayment difficulty</dt><dd>282,686 (91.93%)</dd>
+                </div>
+                <div><dt>Recorded repayment difficulty</dt><dd>24,825 (8.07%)</dd>
+                </div>
+              </dl>
+              <p class="credit-source"><a href="https://www.kaggle.com/competitions/home-credit-default-risk/data?select=application_train.csv">Competition data</a> · <a href="https://thesis.library.caltech.edu/13669/1/Cvitkovic_Milan_2020_Thesis.pdf">Counts in Cvitkovic’s table 4.6</a>
+              </p>
+            </figure>
+            <p>The positive class accounts for 8.07% of the dataset. This prevalence helps interpret average precision, especially when moving from a ranking to a specific review threshold.</p>
+          </section>
+          <section class="credit-section" id="baseline">
+            <h2>Building the first model</h2>
+            <p>I started with LightGBM and application attributes. V1 uses three stratified folds in FAST_MODE. Each fold evaluates records its model has yet to see.</p>
+            <p>ROC-AUC measures the ability to rank a positive case above a negative one. Average precision summarizes precision as recall changes and helps quantify how many prioritized cases tend to be positive. In this run, ROC-AUC ranged from 0.7405 to 0.7560.</p>
+            <div data-result="baseline">
+            </div>
+            <p class="credit-source">Source: v1_cv_metrics.csv. Metrics computed per fold on the V1 subsample.</p>
+          </section>
+          <section class="credit-section" id="arquitetura">
+            <h2>Does credit history add information?</h2>
+            <p>To test the second hypothesis, I aggregated credit histories by application before training. Contract counts, balance and income statistics, delays, and temporal features become one row per application. Both V2 variants use the same folds.</p>
+            <div data-result="features">
+            </div>
+            <p class="credit-source">Source: experimentos_v2.csv. ROC-AUC computed on V2 out-of-fold predictions.</p>
+            <p>With credit history, out-of-fold ROC-AUC rose from 0.7681 to 0.7862, a difference of 0.0182. The comparison uses matching V2 splits. V1 and the V3 holdout answer different questions.</p>
+          </section>
+          <section class="credit-section" id="resultados">
+            <h2>Are more complex models better?</h2>
+            <p>I compared LightGBM, XGBoost, and CatBoost with an equal-weight blend and logistic stacking. The second level is fitted on out-of-fold development predictions. All five methods are evaluated on the same stratified 20% holdout, using seed 42.</p>
+            <p class="credit-empty" data-empty="models">Awaiting V3 metrics.</p>
+            <p class="credit-source" data-performance-meta>Evaluation sample: V3 stratified 20% holdout from application_train, seed 42. Observed sample size pending.</p>
+            <div class="credit-scroll" tabindex="0" role="region" aria-label="Comparative metrics table">
+              <table class="credit-table"><caption>Five methods on the same labeled sample</caption>
+                <thead>
+                  <tr><th scope="col">Model</th><th scope="col">ROC-AUC</th><th scope="col">Average Precision</th><th scope="col">Brier Score</th>
+                  </tr>
+                </thead>
+                <tbody data-result="models">
+                  <tr><th scope="row">LightGBM</th><td>Pending</td><td>Pending</td><td>Pending</td>
+                  </tr>
+                  <tr><th scope="row">XGBoost</th><td>Pending</td><td>Pending</td><td>Pending</td>
+                  </tr>
+                  <tr><th scope="row">CatBoost</th><td>Pending</td><td>Pending</td><td>Pending</td>
+                  </tr>
+                  <tr><th scope="row">Blending</th><td>Pending</td><td>Pending</td><td>Pending</td>
+                  </tr>
+                  <tr><th scope="row">Stacking</th><td>Pending</td><td>Pending</td><td>Pending</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="diagnosticos">
+              <p class="credit-empty" data-empty="roc">Awaiting V3 holdout curves.</p>
+              <div data-result="roc">
+              </div>
+            </div>
+            <p>On the 61,503-application holdout, LightGBM had the highest ROC-AUC (0.7900), highest average precision (0.2945), and lowest Brier score (0.06536). Its ROC-AUC lead over stacking was about 0.0017. The experiment gives point estimates and does not quantify uncertainty in that difference.</p>
+            <h3>What does LightGBM use to rank risk?</h3>
+            <p>The SHAP analysis uses a separate 500-tree LightGBM fitted on development data and explained on 250 holdout cases. The aggregate ranking uses the mean magnitude of contributions. APP_EXT_MEAN, the mean of external scores, leads this ranking. SHAP describes associations learned by the model.</p>
+            <p class="credit-empty" data-empty="shap">Awaiting SHAP importance exported by V4.</p>
+            <div data-result="shap">
+            </div>
+            <p class="credit-source">Source: v4_shap_feature_importance.csv. Contributions refer to the explanatory LightGBM and use the TreeExplainer output scale.</p>
+          </section>
+          <section class="credit-section" id="calibracao">
+            <h2>Can we trust the probabilities?</h2>
+            <p>A ranking can work well while producing probabilities that are systematically high or low. The calibration curve compares average predicted probability with observed frequency in quantile bins. The Brier score measures squared probability error, and log loss penalizes confident mistakes.</p>
+            <p class="credit-empty" data-empty="calibration">Awaiting V4 calibrated holdout results.</p>
+            <div data-result="calibration">
+            </div>
+            <p>For the blend studied in V4, isotonic calibration reduced Brier from 0.06552 to 0.06548 and log loss from 0.23623 to 0.23597. Average precision fell from 0.29185 to 0.28499. Rescaling slightly improved probability metrics and changed the ranking through ties.</p>
+          </section>
+          <section class="credit-section" id="decisao">
+            <h2>From prediction to decision</h2>
+            <p>In a hypothetical scenario, flagging has expected loss (1 − p) × false-alert cost. Proceeding without a flag has loss p × missed-case cost. The crossing of the two lines is the theoretical threshold. Change the costs and probability to see the consequences of these assumptions.</p>
+            <figure class="credit-figure" data-credit-simulator>
+              <figcaption>Figure 5. At what point does a risk flag reduce expected loss?</figcaption>
+              <div class="credit-controls" hidden>
+                <label><span>Probability of repayment difficulty</span> <output for="credit-probability" data-credit-probability-value>12%</output>
+                  <input type="range" id="credit-probability" min="0" max="100" value="12">
+                </label>
+                <label><span>False-alert cost</span> <output for="credit-false" data-credit-false-value>1</output>
+                  <input type="range" id="credit-false" min="1" max="20" value="1">
+                </label>
+                <label><span>Cost of a missed case</span> <output for="credit-missed" data-credit-missed-value>10</output>
+                  <input type="range" id="credit-missed" min="1" max="20" value="10">
+                </label>
+              </div>
+              <div data-theory-plot>
+              </div>
+              <dl class="credit-loss-values">
+                <div><dt>Flag as high risk</dt><dd data-credit-flag-value>0.88</dd>
+                </div>
+                <div><dt>Proceed without an alert</dt><dd data-credit-pass-value>1.20</dd>
+                </div>
+              </dl>
+              <p class="credit-threshold"><span>Theoretical threshold for flagging risk</span> <strong data-credit-threshold>9.09%</strong>
+              </p>
+            </figure>
+            <p class="credit-source">Source: analytical calculation under hypothetical costs. The curves are theoretical.</p>
+            <h3>How does the threshold behave on labeled data?</h3>
+            <p>The analysis below changes thresholds and costs on development data only. The independent evaluation keeps the V4 threshold of 9%, selected with cross-fitted calibrated predictions and costs of 1 and 10. A flag means referral for review.</p>
+            <p class="credit-empty" data-empty="decision">Awaiting labeled V4 aggregates.</p>
+            <div data-result="decision">
+            </div>
+            <p>On the holdout, this point flagged 17,505 applications (28.46%). It recovered 68.54% of positive cases, with 19.44% precision. Review volume is central to deciding whether a threshold is useful.</p>
+          </section>
+          <section class="credit-section" id="monitoramento">
+            <h2>What happens when the data changes?</h2>
+            <p>V5 compares 246,008 development observations with 61,503 holdout observations from a random split. PSI measures changes in bin proportions; out-of-fold development scores and inferred holdout scores also differ in how they are generated. Score PSI was 0.0273 in this diagnostic run.</p>
+            <p class="credit-empty" data-empty="monitoring">Awaiting V5 monitoring aggregates.</p>
+            <div data-result="monitoring">
+            </div>
+            <p class="credit-source">Source: v5_psi_features.csv, v5_segments.csv, v5_bootstrap_ci.csv, v5_data_quality.csv, and the V5 monitoring report.</p>
+            <p>At the frozen threshold, the flag rate was 47.18% for applicants aged 30 or younger and 12.66% above age 60. Prevalence also differed between these groups. These segment results are diagnostic and do not establish fairness. The calibrated blend’s 95% bootstrap ROC-AUC interval was 0.7818 to 0.7940 on the holdout.</p>
+          </section>
+          <section class="credit-section" id="conclusoes">
+            <h2>Limitations and conclusions</h2>
+            <p>Credit history improved discrimination in the relational experiment. On the holdout, the ensemble showed no point-estimate gain over LightGBM, and calibrating the blend slightly improved probability error. The threshold exposes a trade-off between detecting repayment difficulties and generating alerts for review.</p>
+            <p>A banking application would require validation by origination cohort, checks for temporal leakage, fairness analysis, and operationally representative costs. It would also need outcome monitoring over a defined observation window and governance for policy changes.</p>
+          </section>
+          <section class="credit-section" id="notebooks">
+            <h2>Methods and code</h2>
+            <p>The code uses Python, Pandas, NumPy, scikit-learn, LightGBM, XGBoost, CatBoost, SHAP, and Matplotlib in Kaggle. Attach the competition dataset to each notebook. The integration contract describes the exports and the importer that computes public aggregates.</p>
+            <p>In the full V3 run, development uses four stratified folds. Holdout predictions for the base models are averaged across folds. V4 selects the calibrator and threshold on development data before computing holdout metrics. To reproduce the study, save each notebook’s outputs in a separate directory.</p>
+            <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io">GitHub repository</a> <a href="https://www.kaggle.com/competitions/home-credit-default-risk">Kaggle dataset</a> <a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/RESULTADOS.md">Results integration contract</a>
+            </p>
+            <ol class="credit-notebooks">
+              <li><strong>Baseline and cross-validation</strong>
+                <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/01_exploracao_baseline.ipynb">View on GitHub</a> <a href="/assets/projects/home-credit/01_exploracao_baseline.ipynb" download>Download notebook</a>
+                </p>
+              </li>
+              <li><strong>Relational feature engineering</strong>
+                <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/02_feature_engineering_relacional.ipynb">View on GitHub</a> <a href="/assets/projects/home-credit/02_feature_engineering_relacional.ipynb" download>Download notebook</a>
+                </p>
+              </li>
+              <li><strong>Boosting and ensembles</strong>
+                <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/03_advanced_ensemble.ipynb">View on GitHub</a> <a href="/assets/projects/home-credit/03_advanced_ensemble.ipynb" download>Download notebook</a>
+                </p>
+              </li>
+              <li><strong>Explainability, calibration, and threshold</strong>
+                <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/04_SHAP_calibracao_decisao.ipynb">View on GitHub</a> <a href="/assets/projects/home-credit/04_SHAP_calibracao_decisao.ipynb" download>Download notebook</a>
+                </p>
+              </li>
+              <li><strong>Monitoring and uncertainty</strong>
+                <p class="credit-notebook-links"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/05_monitoramento_risco_modelo.ipynb">View on GitHub</a> <a href="/assets/projects/home-credit/05_monitoramento_risco_modelo.ipynb" download>Download notebook</a>
+                </p>
+              </li>
+            </ol>
+          </section>
         </div>
-        <div><dt>Available evidence</dt><dd data-notebook-state="1">Code available. Run output has yet to be published.</dd>
       </div>
-      <div><dt>Expected output</dt><dd><code>v1_cv_metrics.csv</code></dd>
-    </div>
-  </dl>
-  <div class="credit-actions"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/01_exploracao_baseline.ipynb">View on GitHub</a>
-  <a href="/assets/projects/home-credit/01_exploracao_baseline.ipynb" download>Download notebook</a>
-</div>
-</li>
-<li class="credit-panel">
-<h3 lang="en">V2 — Advanced Feature Engineering</h3>
-<p>Measure the contribution of credit history within the same V2 split.</p>
-<dl>
-  <div><dt>Tools</dt><dd>Pandas · NumPy · LightGBM</dd>
-</div>
-<div><dt>Skills</dt><dd>Key-based joins, application-level aggregation and financial and temporal features.</dd>
-</div>
-<div><dt>Available evidence</dt><dd data-notebook-state="2">Code available. Run output has yet to be published.</dd>
-</div>
-<div><dt>Expected output</dt><dd><code>experimentos_v2.csv</code></dd>
-</div>
-</dl>
-<div class="credit-actions"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/02_feature_engineering_relacional.ipynb">View on GitHub</a>
-<a href="/assets/projects/home-credit/02_feature_engineering_relacional.ipynb" download>Download notebook</a>
-</div>
-</li>
-<li class="credit-panel">
-<h3 lang="en">V3 — Ensemble Learning</h3>
-<p>Compare three boosting models, blending and stacking on a common holdout.</p>
-<dl>
-<div><dt>Tools</dt><dd>LightGBM · XGBoost · CatBoost · scikit-learn</dd>
-</div>
-<div><dt>Skills</dt><dd>Gradient boosting, OOF predictions and second-level logistic regression.</dd>
-</div>
-<div><dt>Available evidence</dt><dd data-notebook-state="3">Code available. Run output has yet to be published.</dd>
-</div>
-<div><dt>Expected output</dt><dd><code>v3_model_comparison.csv</code></dd>
-</div>
-</dl>
-<div class="credit-actions"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/03_advanced_ensemble.ipynb">View on GitHub</a>
-<a href="/assets/projects/home-credit/03_advanced_ensemble.ipynb" download>Download notebook</a>
-</div>
-</li>
-<li class="credit-panel">
-<h3 lang="en">V4 — Explainable AI & Calibration</h3>
-<p>Evaluate blend probabilities and explain a separate LightGBM.</p>
-<dl>
-<div><dt>Tools</dt><dd>SHAP · scikit-learn · Matplotlib</dd>
-</div>
-<div><dt>Skills</dt><dd>Sigmoid and isotonic calibration, Brier score and threshold optimization.</dd>
-</div>
-<div><dt>Available evidence</dt><dd data-notebook-state="4">Code available. Run output has yet to be published.</dd>
-</div>
-<div><dt>Expected output</dt><dd><code>v4_calibration_holdout_metrics.csv</code></dd>
-</div>
-</dl>
-<div class="credit-actions"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/04_SHAP_calibracao_decisao.ipynb">View on GitHub</a>
-<a href="/assets/projects/home-credit/04_SHAP_calibracao_decisao.ipynb" download>Download notebook</a>
-</div>
-</li>
-<li class="credit-panel">
-<h3 lang="en">V5 — Model Risk Management</h3>
-<p>Investigate stability and uncertainty on the labeled holdout.</p>
-<dl>
-<div><dt>Tools</dt><dd>Pandas · NumPy · scikit-learn · Matplotlib</dd>
-</div>
-<div><dt>Skills</dt><dd>PSI, drift, segment analysis, bootstrap and risk communication.</dd>
-</div>
-<div><dt>Available evidence</dt><dd data-notebook-state="5">Code available. Run output has yet to be published.</dd>
-</div>
-<div><dt>Expected output</dt><dd><code>v5_psi_features.csv</code></dd>
-</div>
-</dl>
-<div class="credit-actions"><a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/05_monitoramento_risco_modelo.ipynb">View on GitHub</a>
-<a href="/assets/projects/home-credit/05_monitoramento_risco_modelo.ipynb" download>Download notebook</a>
-</div>
-</li>
-</ol>
-<p class="credit-actions"><a href="https://www.kaggle.com/competitions/home-credit-default-risk">Open the Kaggle competition</a> <a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io/blob/main/assets/projects/home-credit/RESULTADOS.md">Results integration contract</a>
-</p>
-</section>
+    </article>
   </main>
-
   <footer class="footbar">
     <span>© <span data-year>2026</span> Yuri Shiroiva</span>
     <span class="hide-sm">Curitiba, Brazil</span>
@@ -340,10 +279,7 @@
       <span class="dock__avatar" aria-hidden="true"><img src="../../assets/me/avatar-sm.webp?v=2" alt="" width="46" height="46"></span>
       <div class="dock__info">
         <strong>Yuri Shiroiva</strong>
-        <div class="marquee"><div class="marquee__track">
-          <span>Data scientist, AI engineer, LLMs and agents, Machine Learning, Deep Learning, Time series, CAN bus and ISOBUS,</span>
-          <span aria-hidden="true">Data scientist, AI engineer, LLMs and agents, Machine Learning, Deep Learning, Time series, CAN bus and ISOBUS,</span>
-        </div></div>
+        <p class="credit-dock-role">Data Science · AI · Python</p>
       </div>
       <button class="dock__toggle" type="button" aria-expanded="false" aria-controls="dock-menu" aria-label="Open menu">
         <span></span><span></span>
