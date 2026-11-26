@@ -673,3 +673,12 @@ TR.update({
 })
 
 TR.update({"Na V3, a execução completa usa quatro folds estratificados no desenvolvimento. As previsões dos modelos-base no holdout são médias entre folds. Na V4, a calibração e o limiar são escolhidos no desenvolvimento antes de calcular as métricas no holdout. Para reproduzir, salve as saídas de cada notebook em pastas distintas.": "In the full V3 run, development uses four stratified folds. Holdout predictions for the base models are averaged across folds. V4 selects the calibrator and threshold on development data before computing holdout metrics. To reproduce the study, save each notebook’s outputs in a separate directory."})
+
+TR.update({
+    "Com o histórico de crédito, a ROC-AUC fora do fold passou de 0,7681 para 0,7862. Para entender o que essa diferença diz sobre o risco, é preciso começar pelo que o modelo tenta detectar.": "With credit history, out-of-fold ROC-AUC rose from 0.7681 to 0.7862. To understand what that difference says about risk, start with what the model is trying to detect.",
+    "Sumário do artigo": "Article contents",
+    "Perda esperada sob duas ações": "Expected loss under two actions",
+    "Ver o cenário teórico de perda esperada": "Explore the theoretical expected-loss scenario",
+})
+
+TR.update({"Ver as métricas dos cinco modelos": "View metrics for all five models"})

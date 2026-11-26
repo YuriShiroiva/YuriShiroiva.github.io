@@ -24,8 +24,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/style.css?v=20261010a">
-  <link rel="stylesheet" href="../../css/home-credit.css?v=3">
-  <script src="../../js/home-credit.js?v=3" defer></script>
+  <link rel="stylesheet" href="../../css/home-credit.css?v=4">
+  <script src="../../js/home-credit-explorers.js?v=1" defer></script>
+  <script src="../../js/home-credit.js?v=4" defer></script>
 </head>
 <body class="credit-case">
 
@@ -42,13 +43,13 @@
         <p class="credit-deck">An investigation into classification, calibration, and credit risk decisions using Home Credit data.</p>
         <p class="credit-byline"><strong>Yuri Shiroiva</strong><time datetime="2026-11-26">Nov 26, 2026</time><span>8 min read</span>
         </p>
-        <p class="credit-notebook-links"><a href="#notebooks">Methods and code</a> <a href="https://github.com/YuriShiroiva/YuriShiroiva.github.io">GitHub</a>
-        </p>
+
       </header>
       <div class="credit-layout">
-        <aside class="credit-rail">
+        <div class="credit-rail">
+          <details class="credit-contents">
+          <summary>Article contents</summary>
           <nav aria-label="Contents" class="credit-toc">
-            <p class="credit-kicker">In this article</p>
             <ol>
               <li><a href="#problema"><span aria-hidden="true">01</span>The problem</a>
               </li>
@@ -72,23 +73,16 @@
               </li>
             </ol>
           </nav>
-        </aside>
+          </details>
+        </div>
         <div class="credit-content">
-          <div class="credit-abstract">
-            <p>Credit history improved risk ranking. LightGBM had the highest holdout ROC-AUC at 0.7900. Isotonic calibration of the blend slightly reduced probability error, while the threshold selected on development data flagged 28.46% of holdout applications.</p>
-          </div>
+          <p class="credit-abstract">With credit history, out-of-fold ROC-AUC rose from 0.7681 to 0.7862. To understand what that difference says about risk, start with what the model is trying to detect.</p>
           <section class="credit-section" id="problema">
             <h2>The problem</h2>
             <p>A risk analysis needs to rank applications for review, estimate the expected frequency of repayment difficulties, and make error costs explicit. Each objective calls for different metrics.</p>
-            <p>In the training set, predicting the negative class for every application would yield 91.93% accuracy and recover zero positive cases. The first hypothesis is that application data can rank risk better than an uninformative reference.</p>
-          </section>
-          <section class="credit-section" id="base">
-            <h2>The data</h2>
-            <p>The application_train table contains 307,511 applications with a binary repayment-difficulty label. The competition also provides credit bureau records, previous contracts, installments, card activity, and balances. The current application is the unit of analysis.</p>
-            <figure class="credit-figure">
+            <figure class="credit-figure credit-wide" data-imbalance>
               <figcaption>Figure 1. How many applications recorded repayment difficulty?</figcaption>
-              <div class="credit-stack" aria-hidden="true">
-              </div>
+              <div data-imbalance-chart></div>
               <dl class="credit-legend">
                 <div><dt>No recorded repayment difficulty</dt><dd>282,686 (91.93%)</dd>
                 </div>
@@ -98,6 +92,12 @@
               <p class="credit-source"><a href="https://www.kaggle.com/competitions/home-credit-default-risk/data?select=application_train.csv">Competition data</a> · <a href="https://thesis.library.caltech.edu/13669/1/Cvitkovic_Milan_2020_Thesis.pdf">Counts in Cvitkovic’s table 4.6</a>
               </p>
             </figure>
+            <p>In the training set, predicting the negative class for every application would yield 91.93% accuracy and recover zero positive cases. The first hypothesis is that application data can rank risk better than an uninformative reference.</p>
+          </section>
+          <section class="credit-section" id="base">
+            <h2>The data</h2>
+            <p>The application_train table contains 307,511 applications with a binary repayment-difficulty label. The competition also provides credit bureau records, previous contracts, installments, card activity, and balances. The current application is the unit of analysis.</p>
+
             <p>The positive class accounts for 8.07% of the dataset. This prevalence helps interpret average precision, especially when moving from a ranking to a specific review threshold.</p>
           </section>
           <section class="credit-section" id="baseline">
@@ -121,6 +121,13 @@
             <p>I compared LightGBM, XGBoost, and CatBoost with an equal-weight blend and logistic stacking. The second level is fitted on out-of-fold development predictions. All five methods are evaluated on the same stratified 20% holdout, using seed 42.</p>
             <p class="credit-empty" data-empty="models">Awaiting V3 metrics.</p>
             <p class="credit-source" data-performance-meta>Evaluation sample: V3 stratified 20% holdout from application_train, seed 42. Observed sample size pending.</p>
+
+            <div id="diagnosticos">
+              <p class="credit-empty" data-empty="roc">Awaiting V3 holdout curves.</p>
+              <div class="credit-wide" data-result="roc">
+              </div>
+            </div>
+            <details class="credit-disclosure"><summary>View metrics for all five models</summary>
             <div class="credit-scroll" tabindex="0" role="region" aria-label="Comparative metrics table">
               <table class="credit-table"><caption>Five methods on the same labeled sample</caption>
                 <thead>
@@ -141,11 +148,7 @@
                 </tbody>
               </table>
             </div>
-            <div id="diagnosticos">
-              <p class="credit-empty" data-empty="roc">Awaiting V3 holdout curves.</p>
-              <div data-result="roc">
-              </div>
-            </div>
+            </details>
             <p>On the 61,503-application holdout, LightGBM had the highest ROC-AUC (0.7900), highest average precision (0.2945), and lowest Brier score (0.06536). Its ROC-AUC lead over stacking was about 0.0017. The experiment gives point estimates and does not quantify uncertainty in that difference.</p>
             <h3>What does LightGBM use to rank risk?</h3>
             <p>The SHAP analysis uses a separate 500-tree LightGBM fitted on development data and explained on 250 holdout cases. The aggregate ranking uses the mean magnitude of contributions. APP_EXT_MEAN, the mean of external scores, leads this ranking. SHAP describes associations learned by the model.</p>
@@ -158,15 +161,22 @@
             <h2>Can we trust the probabilities?</h2>
             <p>A ranking can work well while producing probabilities that are systematically high or low. The calibration curve compares average predicted probability with observed frequency in quantile bins. The Brier score measures squared probability error, and log loss penalizes confident mistakes.</p>
             <p class="credit-empty" data-empty="calibration">Awaiting V4 calibrated holdout results.</p>
-            <div data-result="calibration">
+            <div class="credit-wide" data-result="calibration">
             </div>
             <p>For the blend studied in V4, isotonic calibration reduced Brier from 0.06552 to 0.06548 and log loss from 0.23623 to 0.23597. Average precision fell from 0.29185 to 0.28499. Rescaling slightly improved probability metrics and changed the ranking through ties.</p>
           </section>
           <section class="credit-section" id="decisao">
             <h2>From prediction to decision</h2>
+
+            <p>The analysis below changes thresholds and costs on development data only. The independent evaluation keeps the V4 threshold of 9%, selected with cross-fitted calibrated predictions and costs of 1 and 10. A flag means referral for review.</p>
+            <p class="credit-empty" data-empty="decision">Awaiting labeled V4 aggregates.</p>
+            <div class="credit-wide" data-result="decision">
+            </div>
+            <p>On the holdout, this point flagged 17,505 applications (28.46%). It recovered 68.54% of positive cases, with 19.44% precision. Review volume is central to deciding whether a threshold is useful.</p>
+            <details class="credit-disclosure"><summary>Explore the theoretical expected-loss scenario</summary>
             <p>In a hypothetical scenario, flagging has expected loss (1 − p) × false-alert cost. Proceeding without a flag has loss p × missed-case cost. The crossing of the two lines is the theoretical threshold. Change the costs and probability to see the consequences of these assumptions.</p>
             <figure class="credit-figure" data-credit-simulator>
-              <figcaption>Figure 5. At what point does a risk flag reduce expected loss?</figcaption>
+              <figcaption>Expected loss under two actions</figcaption>
               <div class="credit-controls" hidden>
                 <label><span>Probability of repayment difficulty</span> <output for="credit-probability" data-credit-probability-value>12%</output>
                   <input type="range" id="credit-probability" min="0" max="100" value="12">
@@ -190,17 +200,13 @@
               </p>
             </figure>
             <p class="credit-source">Source: analytical calculation under hypothetical costs. The curves are theoretical.</p>
-            <h3>How does the threshold behave on labeled data?</h3>
-            <p>The analysis below changes thresholds and costs on development data only. The independent evaluation keeps the V4 threshold of 9%, selected with cross-fitted calibrated predictions and costs of 1 and 10. A flag means referral for review.</p>
-            <p class="credit-empty" data-empty="decision">Awaiting labeled V4 aggregates.</p>
-            <div data-result="decision">
-            </div>
-            <p>On the holdout, this point flagged 17,505 applications (28.46%). It recovered 68.54% of positive cases, with 19.44% precision. Review volume is central to deciding whether a threshold is useful.</p>
+            </details>
           </section>
           <section class="credit-section" id="monitoramento">
             <h2>What happens when the data changes?</h2>
             <p>V5 compares 246,008 development observations with 61,503 holdout observations from a random split. PSI measures changes in bin proportions; out-of-fold development scores and inferred holdout scores also differ in how they are generated. Score PSI was 0.0273 in this diagnostic run.</p>
             <p class="credit-empty" data-empty="monitoring">Awaiting V5 monitoring aggregates.</p>
+            <div class="credit-wide" data-result="stability"></div>
             <div data-result="monitoring">
             </div>
             <p class="credit-source">Source: v5_psi_features.csv, v5_segments.csv, v5_bootstrap_ci.csv, v5_data_quality.csv, and the V5 monitoring report.</p>
@@ -246,47 +252,9 @@
   </main>
   <footer class="footbar">
     <span>© <span data-year>2026</span> Yuri Shiroiva</span>
-    <span class="hide-sm">Curitiba, Brazil</span>
+    <!-- lang --><nav class="lang" aria-label="Language"><a href="../../projetos/home-credit.html" hreflang="pt-BR" lang="pt-BR">PT</a><span aria-hidden="true">/</span><span aria-current="true">EN</span></nav><!-- /lang -->
     <a href="#top">Back to top ↑</a>
   </footer>
 
-  <!-- ===== Dock flutuante ===== -->
-  <nav class="dock" aria-label="Main navigation">
-    <div class="dock__panel" id="dock-menu" data-lenis-prevent inert>
-      <div class="dock__panel-inner">
-        <ul class="dock__links">
-          <li><a href="../index.html#home"><span>01</span> Home</a></li>
-          <li><a href="../index.html#about"><span>02</span> About</a></li>
-          <li><a href="../index.html#experience"><span>03</span> Experience</a></li>
-          <li><a href="../index.html#projects"><span>04</span> Projects</a></li>
-          <li><a href="../index.html#services"><span>05</span> What I do</a></li>
-          <li><a href="../index.html#stack"><span>06</span> Stack</a></li>
-          <li><a href="../index.html#contact"><span>07</span> Contact</a></li>
-        </ul>
-        <div class="dock__foot">
-          <span class="status"><i></i>Open to opportunities</span>
-          <!-- lang --><nav class="lang" aria-label="Language"><a href="../../projetos/home-credit.html" hreflang="pt-BR" lang="pt-BR">PT</a><span aria-hidden="true">/</span><span aria-current="true">EN</span></nav><!-- /lang -->
-          <span class="dock__socials">
-            <a href="https://github.com/YuriShiroiva" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
-            <a href="https://www.linkedin.com/in/yurishiroiva" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.6h.06c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.67 4.8 6.13v5.33h-4v-4.73c0-1.13-.02-2.58-1.57-2.58-1.58 0-1.82 1.23-1.82 2.5v4.81h-4v-11Z"/></svg></a>
-            <a href="mailto:yurishiroivabr@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <div class="dock__bar">
-      <span class="dock__avatar" aria-hidden="true"><img src="../../assets/me/avatar-sm.webp?v=2" alt="" width="46" height="46"></span>
-      <div class="dock__info">
-        <strong>Yuri Shiroiva</strong>
-        <p class="credit-dock-role">Data Science · AI · Python</p>
-      </div>
-      <button class="dock__toggle" type="button" aria-expanded="false" aria-controls="dock-menu" aria-label="Open menu">
-        <span></span><span></span>
-      </button>
-    </div>
-  </nav>
-
-  <script src="../../js/main.js?v=20261010a"></script>
 </body>
 </html>

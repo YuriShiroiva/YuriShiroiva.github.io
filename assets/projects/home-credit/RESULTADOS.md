@@ -35,6 +35,14 @@ A V5 relata 246.008 observações no desenvolvimento e 61.503 no holdout. Os gru
 
 O simulador rotulado usa os agregados de 1% a 99% do desenvolvimento. O importador confere a consistência dos totais, o limiar congelado para os custos originais de 1 e 10 e os quatro totais do holdout contra o CSV de previsões. Alterar os controles afeta apenas a análise no desenvolvimento. Precision sem nenhum sinal é exibida como indefinida.
 
+### Distribuições no artigo
+
+`v4.decision.scoreBins` contém bordas de 0 a 1 e dois vetores de contagens por população, na ordem classe positiva e negativa. O desenvolvimento é reconstruído pela diferença entre os totais cumulativos de verdadeiros e falsos positivos da grade de limiares. O holdout é agregado diretamente das probabilidades calibradas e dos rótulos. Cada faixa inclui o limite inferior e exclui o superior, com exceção da última faixa, que inclui 1. Os gráficos reagrupam essas contagens em faixas de 2 ou 5 pontos percentuais. O PSI publicado pela V5 usa cortes por quantis da referência, diferentes das faixas dos gráficos.
+
+Para variáveis financeiras, o CSV disponível traz apenas PSI. As distribuições exigem contagens de referência e avaliação com bordas em comum. O export de calibração contém as previsões originais e o método selecionado no desenvolvimento. A comparação no holdout com a sigmoide exige um export dessa variante. O SHAP exportado é uma média por variável. Beeswarm e waterfall exigem contribuições por observação.
+
+Execute `node --test tools/home_credit.test.js` para conferir as métricas, os casos de denominador zero e a correspondência entre histogramas e matrizes da V4.
+
 ## Gráficos opcionais
 
 Salve os PNGs verificados em `assets/projects/home-credit/charts/` antes de rodar o importador.

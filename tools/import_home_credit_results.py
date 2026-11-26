@@ -100,6 +100,22 @@ def confusion_rows(frame):
     return [[float(threshold), *map(int, row)] for threshold, row in zip(frame["threshold"], counts)]
 
 
+def score_histograms(dev, target, score):
+    """Build aligned [lower, upper) bins, including score 1 in the last bin."""
+    cutoffs = np.array([row[0] for row in dev])
+    edges = np.concatenate(([0.0], cutoffs, [1.0]))
+    positives = dev[0][1] + dev[0][4]
+    negatives = dev[0][2] + dev[0][3]
+    development = [
+        (-np.diff([count, *(row[index] for row in dev), 0])).tolist()
+        for count, index in ((positives, 1), (negatives, 2))
+    ]
+    if np.any(np.asarray(development) < 0):
+        raise ValueError("Flagged counts must be nonincreasing by threshold")
+    evaluation = [np.histogram(score[target == label], bins=edges)[0].tolist() for label in (1, 0)]
+    return {"edges": np.round(edges, 4).tolist(), "development": development, "holdout": evaluation}
+
+
 def decision(directory, target, calibrated):
     dev = confusion_rows(read(directory, "v4_threshold_development.csv"))
     holdout = confusion_rows(read(directory, "v4_threshold_holdout.csv"))
@@ -120,7 +136,8 @@ def decision(directory, target, calibrated):
     )]
     if published != observed:
         raise ValueError("V4 holdout counts do not match the supplied calibrated predictions")
-    return {"development": dev, "holdout": holdout[0]}
+    return {"development": dev, "holdout": holdout[0],
+            "scoreBins": score_histograms(dev, target, calibrated)}
 
 
 def calibration(directory, run, mode):
