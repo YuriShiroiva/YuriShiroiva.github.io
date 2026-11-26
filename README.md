@@ -14,6 +14,7 @@ Site estático (HTML, CSS e JS), sem build. Usa [GSAP](https://gsap.com) com Scr
 | Redes neurais: câmbio e CO₂ | [`projetos/redes-neurais.html`](projetos/redes-neurais.html) |
 | FolhaSã: doenças em folhas de tomate | [`projetos/folhasa.html`](projetos/folhasa.html) |
 | Detecção de falhas industriais | [`projetos/falhas.html`](projetos/falhas.html) |
+| Home Credit Default Risk | [`projetos/home-credit.html`](projetos/home-credit.html) |
 
 ## Rodar localmente
 

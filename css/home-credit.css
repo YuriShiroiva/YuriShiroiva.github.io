@@ -1,0 +1,74 @@
+.credit-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 2rem;
+}
+
+.credit-nav a {
+  padding: .5rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.credit-nav a:hover { background: #e8e2f9; }
+
+.credit-chart {
+  --credit-accent: #6243ae;
+  margin: 1.5rem 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: #fff;
+  color: #201740;
+  border: 1px solid #ded9e8;
+  border-radius: 1.25rem;
+}
+
+.credit-chart figcaption {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 700;
+}
+
+.credit-chart small { display: block; margin-top: 1rem; }
+.credit-chart small a { text-decoration: underline; }
+
+.credit-stack {
+  height: 2rem;
+  border-radius: .4rem;
+  background: linear-gradient(to right, #ddd4f4 91.927%, var(--credit-accent) 91.927%);
+}
+
+.credit-legend, .credit-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .9rem 1.5rem;
+  margin: 1rem 0;
+}
+
+.credit-legend dt::before {
+  content: "";
+  display: inline-block;
+  width: .65em;
+  height: .65em;
+  margin-right: .45em;
+  border-radius: .15em;
+  background: #ddd4f4;
+}
+
+.credit-legend div:last-child dt::before { background: var(--credit-accent); }
+.credit-legend dd { font-weight: 700; }
+.credit-controls[hidden] { display: none; }
+.credit-controls label { display: block; font-weight: 600; }
+.credit-controls output { color: var(--credit-accent); white-space: nowrap; }
+.credit-controls input { display: block; width: 100%; margin: .6rem 0; accent-color: var(--credit-accent); }
+
+.credit-bars > div { margin-top: .75rem; }
+.credit-bars dd { display: grid; grid-template-columns: 4ch minmax(0, 1fr); align-items: center; gap: .6rem; }
+.credit-bars dd, .credit-controls output { font-variant-numeric: tabular-nums; }
+.credit-bar { display: block; height: .85rem; background: #efebf7; border-radius: .25rem; overflow: hidden; }
+.credit-bar > span { display: block; height: 100%; background: var(--credit-accent); }
+.credit-bars div:last-child .credit-bar > span { background: #9b6d34; }
+.credit-threshold { margin-top: 1.25rem; }
+.credit-threshold strong { color: var(--credit-accent); white-space: nowrap; }
+
+.case-section:has(.credit-chart) { scroll-margin-top: 2rem; }

@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from en_strings import KEEP, TR  # noqa: E402
 
 SITE = "https://yurishiroiva.github.io/"
-SLUGS = {"talhoes": "field-boundaries", "redes-neurais": "neural-networks", "folhasa": "folhasa", "falhas": "defect-detection"}
+SLUGS = {"talhoes": "field-boundaries", "redes-neurais": "neural-networks", "folhasa": "folhasa", "falhas": "defect-detection", "home-credit": "home-credit"}
 IDS = {"inicio": "home", "sobre": "about", "experiencia": "experience", "projetos": "projects", "servicos": "services",
        "contato": "contact", "topo": "top", "plataforma": "platform"}
 # página PT -> (página EN, imagem de compartilhamento em inglês)
@@ -63,13 +63,12 @@ def translate_segments(html, missing):
         new = raw
         if clean[s:e] != raw:
             pass                                         # contém script, svg ou comentário: não é texto
-        elif key and WORD.search(key):
-            if key in TR:
-                lead = raw[: len(raw) - len(raw.lstrip())]
-                trail = raw[len(raw.rstrip()):]
-                new = lead + TR[key] + trail
-            elif key not in KEEP:
-                missing.add(key)
+        elif key in TR and key:
+            lead = raw[: len(raw) - len(raw.lstrip())]
+            trail = raw[len(raw.rstrip()):]
+            new = lead + TR[key] + trail
+        elif WORD.search(key) and key not in KEEP:
+            missing.add(key)
         elif NUMBER.match(raw) and "," in raw:
             new = re.sub(r"(\d),(\d)", r"\1.\2", raw)   # 0,87 -> 0.87
         out.append(html[pos:s]); out.append(new); pos = e
